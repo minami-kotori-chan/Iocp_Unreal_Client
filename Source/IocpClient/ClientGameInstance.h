@@ -28,4 +28,5 @@ private:
 	FString IPAddress = TEXT("127.0.0.1");
 	uint16 port = 11021;
 
+	class RecvWorker* recvWorker = nullptr;
 };

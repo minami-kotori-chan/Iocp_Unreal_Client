@@ -6,6 +6,7 @@
 #include "SocketSubsystem.h"
 #include "Networking.h"
 #include "IPAddress.h"
+#include "NetWork/RecvWorker.h"
 
 void UClientGameInstance::ConnectServer()
 {
@@ -64,6 +65,9 @@ void UClientGameInstance::ConnectServer()
             GEngine->AddOnScreenDebugMessage(-1, 5.f, FColor::Green, ConnectMsg);
         }
 
+        //수신 스레드 시작
+        recvWorker = new RecvWorker(Socket);
+        recvWorker->Start();
     }
     else
     {
@@ -78,6 +82,14 @@ void UClientGameInstance::ConnectServer()
 
 void UClientGameInstance::DisConnectServer()
 {
+    // 스레드 먼저 종료
+    if (recvWorker)
+    {
+        recvWorker->Stop();
+        delete recvWorker; // 소멸자에서 Thread Kill 호출됨
+        recvWorker = nullptr;
+    }
+
     if (Socket)
     {
         // 소켓 닫기
