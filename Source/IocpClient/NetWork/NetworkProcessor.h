@@ -12,7 +12,7 @@ class IOCPCLIENT_API NetworkProcessor
 {
 public:
     /////////////////
-    /*수신 패킷 처리*/
+    /*송신 패킷 처리*/
     /////////////////
     // 로그인 패킷 처리
     static void HandleLoginReq(UClientGameInstance* GameInstance, const TArray<uint8>& Data);
@@ -20,15 +20,19 @@ public:
     // 로그인 패킷 처리
     static void HandleGuestLoginReq(UClientGameInstance* GameInstance, const FString& UserName);
 
+    // 방 입장 패킷 처리
+    static void HandleEnterRoomReq(UClientGameInstance* GameInstance, const uint16 RoomNumber);
+
+    // 방 나가기 패킷 처리
+    static void HandleExitRoomReq(UClientGameInstance* GameInstance);
+
     // 이동 패킷 처리
     static void HandleMoveReq(UClientGameInstance* GameInstance, const FVector& Location, const FRotator& Rotation);
 
     // 채팅 패킷 처리
     static void HandleChatReq(UClientGameInstance* GameInstance, const TArray<uint8>& Data);
 
-    /////////////////
-    /*송신 패킷 처리*/
-    /////////////////
+    
 
 protected:
 

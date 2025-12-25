@@ -178,12 +178,20 @@ void UClientGameInstance::ProcessPacket()
             // 패킷 ID에 해당하는 함수 자동 호출 (너무 길어지면 해시사용 고려하자)
             switch (Header->PacketId)
             {
-            case PACKET_ID::LOGIN_REQUEST :
-                ClientPacketProcessor::HandleLogin(this,PacketData); // 정적 함수 호출
+            case PACKET_ID::LOGIN_RESPONSE ://로그인 패킷과 게스트 로그인 패킷은 구조적으로 동일함 다만 로그인은 실패할 수 있음(실패시 SUCCESS만 날아옴)
+
+            case PACKET_ID::GUEST_RESPONSE:
+                ClientPacketProcessor::HandleLogin(this, PacketData); // 정적 함수 호출
                 break;
             case PACKET_ID::MESSAGE_RESPONSE:
                 ClientPacketProcessor::HandleChat(this, PacketData);
                 NetworkProcessor::HandleGuestLoginReq(this,FString("Test"));
+                break;
+            case PACKET_ID::ENTER_ROOM_RESPONSE:
+                ClientPacketProcessor::HandleNoticeRoomEnter(this, PacketData);
+                break;
+            case PACKET_ID::EXIT_ROOM_RESPONSE:
+                ClientPacketProcessor::HandleNoticeRoomExit(this, PacketData);
                 break;
             }
             

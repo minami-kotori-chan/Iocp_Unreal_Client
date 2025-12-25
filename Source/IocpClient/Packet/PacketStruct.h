@@ -44,6 +44,9 @@ enum class PACKET_ID : UINT16
 	EXIT_ROOM_REQUEST = 2012 ,
 	EXIT_ROOM_RESPONSE = 2013 ,
 
+	GAME_ROOM_ENTER_REQUEST = 2014,
+	GAME_ROOM_ENTER_RESPONSE = 2015,
+
 
 	NOTICE_ROOM_NEW_USER = 3000 ,
 	NOTICE_ROOM_EXIT_USER = 3001 ,
@@ -67,7 +70,7 @@ struct LPacketResult : LPacket {
 };
 
 struct MessagePacket : PacketHead {
-	char Msg[MAX_PACKET_SIZE - sizeof ( PacketHead )];
+	char Msg[MAX_PACKET_SIZE - sizeof(PacketHead)];
 	UINT16 DataSize;
 };
 
@@ -86,6 +89,12 @@ struct GuestPacket : PacketHead {
 	UINT8 NameSize;
 };
 
+struct LoginResult : PacketHead {
+	bool Success;
+	UINT32 UserId;
+	UINT8 NameSize;
+	char UserName[MAX_USERNAME_LENGTH];
+};
 
 struct ResponsePacket : PacketHead {
 	bool Success;
@@ -93,20 +102,34 @@ struct ResponsePacket : PacketHead {
 
 //방 관련 패킷
 
-struct EnterRoomPacket : PacketHead {
+struct EnterRoomPacket : PacketHead {//방 접속 요청
 	UINT32 RoomId;
 };
-struct ExitRoomPacket : PacketHead {
-
+struct EnterRoomPacketResponse : EnterRoomPacket {//방 접속 응답 (방번호+유저번호)
+	UINT32 UserId;
 };
-struct NoticeNewUserEnter : PacketHead {
+struct ExitRoomPacket : PacketHead {//방 나가기 요청
+	UINT32 UserId;
+};
+struct PacketMoveReq : PacketHead {//이동 동기화 패킷 (요청)
+	float x;
+	float y;
+	float z;
+	float Yaw; // 회전값
+};
+struct PacketMoveRes : PacketMoveReq {//이동 동기화 패킷 (응답)
+	UINT32 UserId;
+};
+struct NoticeNewUserEnter : PacketHead {//들어온 유저 알림
 	char UserName[MAX_USERNAME_LENGTH];
 	UINT8 NameSize;
 };
-struct PacketMoveReq : PacketHead{
-	float X;
-	float Y;
-	float Z;
-	float Yaw; // 회전값 (필요하다면)
+struct NoticeNewUserEnterGame : NoticeNewUserEnter {//들어온 유저 알림
+	UINT32 UserId;
+	PacketMoveReq PlayerLocate;
 };
+struct NoticeUserExit : PacketHead {//나간 유저 알림
+	UINT32 UserId;
+};
+
 #pragma pack(pop)
