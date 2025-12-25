@@ -147,6 +147,12 @@ bool UClientGameInstance::PopPacketOnQue(TArray<uint8>& OutPacket)
 void UClientGameInstance::SendPacket(TArray<uint8>&& InPacketData)
 {
     SendQueue.Enqueue(MoveTemp(InPacketData));
+
+
+    if (sendWorker)
+    {
+        sendWorker->WakeUp();
+    }
 }
 bool UClientGameInstance::PopSendPacketOnQue(TArray<uint8>& OutPacket)
 {

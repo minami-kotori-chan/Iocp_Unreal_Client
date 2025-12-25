@@ -23,6 +23,8 @@ public:
 
     void Start();
 
+    void WakeUp();
+
 protected:
 
 
@@ -37,4 +39,6 @@ private:
     // 스레드 실행 여부 플래그
     FThreadSafeBool bRunning = false;
     TWeakObjectPtr<UClientGameInstance> GameInstanceRef;
+
+    FEvent* SendSignal = nullptr;
 };
