@@ -15,10 +15,8 @@ void ClientPacketProcessor::HandleGuestLogin(UClientGameInstance* GameInstance, 
 
 }
 
-void ClientPacketProcessor::HandleMove(UClientGameInstance* GameInstance, const TArray<uint8>& Data)
+void ClientPacketProcessor::HandleMove(UClientGameInstance* GameInstance, const FVector& Location, const FRotator& Rotation)
 {
-
-
 }
 
 void ClientPacketProcessor::HandleChat(UClientGameInstance* GameInstance, const TArray<uint8>& Data)

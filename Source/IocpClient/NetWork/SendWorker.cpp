@@ -51,7 +51,7 @@ uint32 SendWorker::Run()
             if (!bSuccessful)
             {
                 // 전송 실패 처리
-                UE_LOG(LogTemp, Log, TEXT("전송 실패"));
+                //UE_LOG(LogTemp, Log, TEXT("전송 실패"));
             }
             else 
             {

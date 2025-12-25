@@ -103,5 +103,10 @@ struct NoticeNewUserEnter : PacketHead {
 	char UserName[MAX_USERNAME_LENGTH];
 	UINT8 NameSize;
 };
-
+struct PacketMoveReq : PacketHead{
+	float X;
+	float Y;
+	float Z;
+	float Yaw; // 회전값 (필요하다면)
+};
 #pragma pack(pop)

@@ -10,6 +10,7 @@
 #include "NetWork/SendWorker.h"
 #include "Packet/PacketStruct.h"
 #include "NetWork/ClientPacketProcessor.h"
+#include "NetWork/NetworkProcessor.h"
 
 void UClientGameInstance::ConnectServer()
 {
@@ -182,6 +183,7 @@ void UClientGameInstance::ProcessPacket()
                 break;
             case PACKET_ID::MESSAGE_RESPONSE:
                 ClientPacketProcessor::HandleChat(this, PacketData);
+                NetworkProcessor::HandleGuestLoginReq(this,FString("Test"));
                 break;
             }
             
