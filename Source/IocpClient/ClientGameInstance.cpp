@@ -7,6 +7,8 @@
 #include "Networking.h"
 #include "IPAddress.h"
 #include "NetWork/RecvWorker.h"
+#include "Packet/PacketStruct.h"
+#include "NetWork/ClientPacketProcessor.h"
 
 void UClientGameInstance::ConnectServer()
 {
@@ -66,7 +68,7 @@ void UClientGameInstance::ConnectServer()
         }
 
         //수신 스레드 시작
-        recvWorker = new RecvWorker(Socket);
+        recvWorker = new RecvWorker(Socket,this);
         recvWorker->Start();
     }
     else
@@ -104,5 +106,51 @@ void UClientGameInstance::DisConnectServer()
 
         Socket = nullptr;
         UE_LOG(LogTemp, Log, TEXT("연결 해제"));
+    }
+}
+
+void UClientGameInstance::PushPacketOnQue(TArray<uint8>&& InPacket)
+{
+    //que에 패킷을 넣음
+    PacketQueue.Enqueue(MoveTemp(InPacket));
+}
+
+bool UClientGameInstance::PopPacketOnQue(TArray<uint8> OutPacket)
+{
+    return PacketQueue.Dequeue(OutPacket);
+}
+
+bool UClientGameInstance::EmptyQue()
+{
+    //queue가 비었으면 true
+    return PacketQueue.IsEmpty();
+}
+
+void UClientGameInstance::Tick(float DeltaTime)
+{
+    ProcessPacket();
+}
+
+void UClientGameInstance::ProcessPacket()
+{
+    while (!PacketQueue.IsEmpty())//큐가 빌때까지 처리함
+    {
+        TArray<uint8> PacketData;
+        if (PacketQueue.Dequeue(PacketData))
+        {
+            PacketHead* Header = reinterpret_cast<PacketHead*>(PacketData.GetData());
+            
+            // 패킷 ID에 해당하는 함수 자동 호출 (너무 길어지면 해시사용 고려하자)
+            switch (Header->PacketId)
+            {
+            case PACKET_ID::LOGIN_REQUEST :
+                ClientPacketProcessor::HandleLogin(this,PacketData); // 정적 함수 호출
+                break;
+            case PACKET_ID::MESSAGE_RESPONSE:
+                ClientPacketProcessor::HandleChat(this, PacketData);
+                break;
+            }
+            
+        }
     }
 }

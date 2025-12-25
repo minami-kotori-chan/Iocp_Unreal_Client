@@ -1,0 +1,38 @@
+// Fill out your copyright notice in the Description page of Project Settings.
+
+#pragma once
+
+#include "CoreMinimal.h"
+#include "../Packet/PacketStruct.h"
+/**
+ * 
+ */
+
+class UClientGameInstance;
+
+class IOCPCLIENT_API ClientPacketProcessor
+{
+public:
+
+    // 로그인 패킷 처리
+    static void HandleLogin(UClientGameInstance* GameInstance, const TArray<uint8>& Data);
+
+    // 로그인 패킷 처리
+    static void HandleGuestLogin(UClientGameInstance* GameInstance, const TArray<uint8>& Data);
+
+    // 이동 패킷 처리
+    static void HandleMove(UClientGameInstance* GameInstance, const TArray<uint8>& Data);
+
+    // 채팅 패킷 처리
+    static void HandleChat(UClientGameInstance* GameInstance, const TArray<uint8>& Data);
+
+
+protected:
+
+
+
+private:
+
+
+
+};

@@ -5,14 +5,16 @@
 #include "CoreMinimal.h"
 #include "HAL/Runnable.h"
 #include "Sockets.h"
+#include "UObject/WeakObjectPtr.h"
 /**
  * 
  */
+
 class IOCPCLIENT_API RecvWorker : public FRunnable
 {
 public:
     //생성자는 소켓을 인자로 받음
-    RecvWorker(FSocket* InSocket);
+    RecvWorker(FSocket* InSocket,class UClientGameInstance* InGameInstance=nullptr);
     virtual ~RecvWorker();
 
     // FRunnable 인터페이스 구현
@@ -25,6 +27,8 @@ public:
     void Start();
 
 private:
+    
+
     // 스레드
     class FRunnableThread* Thread = nullptr;
 
@@ -38,4 +42,6 @@ private:
     TArray<uint8> RecvBuffer;
     static const int32 RecvBufferSize = 4096;
     uint8 TempBuffer[RecvBufferSize];
+
+    TWeakObjectPtr<UClientGameInstance> GameInstanceRef;
 };

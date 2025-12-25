@@ -4,8 +4,9 @@
 #include "RecvWorker.h"
 #include "HAL/RunnableThread.h"
 #include "../Packet/PacketStruct.h"
+#include "../ClientGameInstance.h"
 
-RecvWorker::RecvWorker(FSocket* InSocket) : Socket(InSocket)
+RecvWorker::RecvWorker(FSocket* InSocket, UClientGameInstance* InGameInstance) : Socket(InSocket), GameInstanceRef(InGameInstance)
 {
 
 }
@@ -61,7 +62,11 @@ uint32 RecvWorker::Run()
                         PacketData.Append(RecvBuffer.GetData(), Header->PacketSize);
 
                         UE_LOG(LogTemp, Log, TEXT("Packet Completed! ID: %d, Size: %d"), (int)Header->PacketId, Header->PacketSize);
-
+                        if (GameInstanceRef.IsValid())
+                        {
+                            UClientGameInstance* GI = GameInstanceRef.Get();
+                            GI->PushPacketOnQue(MoveTemp(PacketData));
+                        }
                         // 처리한 패킷만큼 버퍼 앞에서 제거
                         RecvBuffer.RemoveAt(0, Header->PacketSize);
                     }
