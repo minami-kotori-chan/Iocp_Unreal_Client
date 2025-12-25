@@ -52,5 +52,6 @@ private:
 	class SendWorker* sendWorker = nullptr;
 	TQueue<TArray<uint8>> SendQueue;
 
-	
+	UPROPERTY(EditAnywhere)
+	TSubclassOf<AActor> PlayerClass;
 };

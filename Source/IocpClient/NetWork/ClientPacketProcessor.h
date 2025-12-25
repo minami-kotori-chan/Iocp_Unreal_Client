@@ -9,6 +9,7 @@
  */
 
 class UClientGameInstance;
+class UWorldObjectSubSystem;
 
 class IOCPCLIENT_API ClientPacketProcessor
 {
@@ -22,10 +23,13 @@ public:
     // 게스트로그인 패킷 처리
     static void HandleGuestLogin(UClientGameInstance* GameInstance, const TArray<uint8>& Data);
 
-    // 방입장 패킷 처리
+    // 방 입장 완료 패킷 처리
+    static void HandleRoomEnter(UClientGameInstance* GameInstance, const TArray<uint8>& Data);
+
+    // 방입장 알림 패킷 처리
     static void HandleNoticeRoomEnter(UClientGameInstance* GameInstance, const TArray<uint8>& Data);
 
-    // 방 퇴장 처리
+    // 방퇴장 알림 처리
     static void HandleNoticeRoomExit(UClientGameInstance* GameInstance, const TArray<uint8>& Data);
 
     // 이동 패킷 처리
@@ -41,7 +45,7 @@ protected:
 
 
 private:
-
+    static FORCEINLINE UWorldObjectSubSystem* GetObjectSubSystem(UClientGameInstance* GameInstance);
 
 
 };

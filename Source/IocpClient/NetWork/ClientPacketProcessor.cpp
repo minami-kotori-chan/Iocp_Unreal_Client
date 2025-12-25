@@ -3,11 +3,13 @@
 
 #include "ClientPacketProcessor.h"
 #include "../Packet/PacketStruct.h"
+#include "../WorldObjectSubSystem.h"
+#include "../ClientGameInstance.h"
 
 void ClientPacketProcessor::HandleLogin(UClientGameInstance* GameInstance, const TArray<uint8>& Data)
 {
     const LoginResult* Pkt = reinterpret_cast<const LoginResult*>(Data.GetData());
-    // 패킷 헤더에 적힌 전체 크기에서 헤더 크기를 빼서 길이 계산
+
     if (Pkt->Success == false) return;
 
     int32 HeaderSize = sizeof(PacketHead);
@@ -25,8 +27,24 @@ void ClientPacketProcessor::HandleGuestLogin(UClientGameInstance* GameInstance, 
 
 }
 
+void ClientPacketProcessor::HandleRoomEnter(UClientGameInstance* GameInstance, const TArray<uint8>& Data)
+{
+    const EnterRoomPacketResponse* Pkt = reinterpret_cast<const EnterRoomPacketResponse*>(Data.GetData());
+    GetObjectSubSystem(GameInstance)->ChangeRoomId(Pkt->RoomId);
+    GetObjectSubSystem(GameInstance)->ChangeUserId(Pkt->UserId);
+
+    UE_LOG(LogTemp, Log, TEXT("방입장 완료 : %d"), Pkt->RoomId);
+    UE_LOG(LogTemp, Log, TEXT("유저 아이디 : %d"), Pkt->UserId);
+}
+
 void ClientPacketProcessor::HandleNoticeRoomEnter(UClientGameInstance* GameInstance, const TArray<uint8>& Data)
 {
+    const NoticeNewUserEnterGame* Pkt = reinterpret_cast<const NoticeNewUserEnterGame*>(Data.GetData());
+    GetObjectSubSystem(GameInstance)->SpawnUser(Pkt->UserId,FVector(Pkt->PlayerLocate.x, Pkt->PlayerLocate.y, Pkt->PlayerLocate.z), FRotator(0.f, Pkt->PlayerLocate.Yaw, 0.f), Pkt->UserId == GetObjectSubSystem(GameInstance)->GetUserId());
+
+    UE_LOG(LogTemp, Log, TEXT("좌표 : %f %f %f"), Pkt->PlayerLocate.x, Pkt->PlayerLocate.y, Pkt->PlayerLocate.z);
+    UE_LOG(LogTemp, Log, TEXT("유저 아이디 : %d"), Pkt->UserId);
+    UE_LOG(LogTemp, Log, TEXT("유저 스폰 완료"));
 
 }
 
@@ -51,4 +69,13 @@ void ClientPacketProcessor::HandleChat(UClientGameInstance* GameInstance, const 
     FString Msg = FString(MsgLen, UTF8_TO_TCHAR(Pkt->Msg));
 
     UE_LOG(LogTemp, Log, TEXT("채팅 수신: %s"), *Msg);
+}
+
+UWorldObjectSubSystem* ClientPacketProcessor::GetObjectSubSystem(UClientGameInstance* GameInstance)
+{
+    if (GameInstance && GameInstance->GetWorld()) 
+    {
+        return GameInstance->GetWorld()->GetSubsystem<UWorldObjectSubSystem>();
+    }
+    return nullptr;
 }

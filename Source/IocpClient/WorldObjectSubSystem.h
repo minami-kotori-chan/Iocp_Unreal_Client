@@ -32,13 +32,21 @@ public:
 
 	//유저 검색
 	AActor* FindUser(int32 UserID);
+
+	void ChangeRoomId(int32 Roomid) { PlayerRoomId = Roomid; };
+	void ChangeUserId(int32 UId) { UserId = UId; };
+	int32 GetUserId() { return UserId; };
+
+
+	TSubclassOf<AActor> PlayerClass;
 protected:
 
 private:
-	UPROPERTY(EditAnywhere)
-	TSubclassOf<AActor> PlayerClass;
+	
 
+	int32 PlayerRoomId;
+	int32 UserId;
 
 	UPROPERTY()
-	TMap<int32, AActor*> PlayerMap;
+	TMap<int32, AActor*> PlayerMap;//find의 반환형이 포인터임 이중포인터를 써야함 주의 필요
 };

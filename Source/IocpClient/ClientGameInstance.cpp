@@ -11,6 +11,7 @@
 #include "Packet/PacketStruct.h"
 #include "NetWork/ClientPacketProcessor.h"
 #include "NetWork/NetworkProcessor.h"
+#include "WorldObjectSubSystem.h"
 
 void UClientGameInstance::ConnectServer()
 {
@@ -70,6 +71,14 @@ void UClientGameInstance::ConnectServer()
         }
 
         OnConnected();
+
+        // 월드 서브시스템 가져오기
+        UWorldObjectSubSystem* MySubsystem = GetWorld()->GetSubsystem<UWorldObjectSubSystem>();
+        if (MySubsystem)
+        {
+            // 게임모드에 설정된 값을 서브시스템에 전달
+            MySubsystem->PlayerClass = this->PlayerClass;
+        }
     }
     else
     {
@@ -182,16 +191,22 @@ void UClientGameInstance::ProcessPacket()
 
             case PACKET_ID::GUEST_RESPONSE:
                 ClientPacketProcessor::HandleLogin(this, PacketData); // 정적 함수 호출
+                NetworkProcessor::HandleEnterRoomReq(this,0);
                 break;
             case PACKET_ID::MESSAGE_RESPONSE:
                 ClientPacketProcessor::HandleChat(this, PacketData);
                 NetworkProcessor::HandleGuestLoginReq(this,FString("Test"));
                 break;
-            case PACKET_ID::ENTER_ROOM_RESPONSE:
+            case PACKET_ID::GAME_ROOM_ENTER_RESPONSE:
+                ClientPacketProcessor::HandleRoomEnter(this, PacketData);
+                break;
+            case PACKET_ID::NOTICE_ROOM_NEW_USER:
                 ClientPacketProcessor::HandleNoticeRoomEnter(this, PacketData);
                 break;
             case PACKET_ID::EXIT_ROOM_RESPONSE:
                 ClientPacketProcessor::HandleNoticeRoomExit(this, PacketData);
+                break;
+            default :
                 break;
             }
             
