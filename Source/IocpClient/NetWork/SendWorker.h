@@ -5,11 +5,13 @@
 #include "CoreMinimal.h"
 #include "HAL/Runnable.h"
 #include "UObject/WeakObjectPtr.h"
+#include "HAL/Event.h"
 /**
  * 
  */
 class UClientGameInstance;
 class FSocket;
+
 class IOCPCLIENT_API SendWorker : public FRunnable
 {
 public:
@@ -40,5 +42,5 @@ private:
     FThreadSafeBool bRunning = false;
     TWeakObjectPtr<UClientGameInstance> GameInstanceRef;
 
-    FEvent* SendSignal = nullptr;
+    FEventRef SendSignal;
 };

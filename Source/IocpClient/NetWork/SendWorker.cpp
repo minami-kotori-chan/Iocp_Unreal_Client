@@ -5,13 +5,11 @@
 #include "Sockets.h"
 #include "HAL/RunnableThread.h"
 #include "../ClientGameInstance.h"
-#include "HAL/Event.h"
-#include "GenericPlatform/GenericPlatformProcess.h"
+
 
 SendWorker::SendWorker(FSocket* InSocket, class UClientGameInstance* InGameInstance) : Socket(InSocket), GameInstanceRef(InGameInstance)
 {
-    //이벤트 풀에서 이벤트를 가져와서 초기화
-    SendSignal = FPlatformProcess::GetSynchEventFromPool(false);
+
 }
 
 SendWorker::~SendWorker()
@@ -22,13 +20,6 @@ SendWorker::~SendWorker()
 		Thread->Kill(true);
 		delete Thread;
 	}
-
-    //이벤트 객체 반납
-    if (SendSignal)
-    {
-        FPlatformProcess::ReturnSynchEventToPool(SendSignal);
-        SendSignal = nullptr;
-    }
 }
 
 bool SendWorker::Init()
@@ -95,7 +86,7 @@ void SendWorker::Start()
 
 void SendWorker::WakeUp()
 {
-    if (SendSignal)
+    if (SendSignal.Get())
     {
         // Wait하고 있던 스레드 깨움 Conditional_varialbe의 Notify_one과 동일 동작
         SendSignal->Trigger();
