@@ -18,15 +18,17 @@ class IOCPCLIENT_API UClientGameInstance : public UGameInstance, public FTickabl
 public:
 	UFUNCTION(BlueprintCallable)
 	void ConnectServer();
+	void OnConnected();
 	UFUNCTION(BlueprintCallable)
 	void DisConnectServer();
-
-	void PushPacketOnQue(TArray<uint8>&& InPacket);
-
-	bool PopPacketOnQue(TArray<uint8> OutPacket);
-
+	//리시브큐 관련 함수들//
+	void PushPacketOnQue(TArray<uint8>&& InPacket);//데이터를 넣을때는 반드시 move해야함
+	bool PopPacketOnQue(TArray<uint8>& OutPacket);
 	bool EmptyQue();
 
+	//전송 패킷 큐에 담는 함수//
+	void SendPacket(TArray<uint8>&& InPacketData);//데이터를 넣을때는 반드시 move해야함
+	bool PopSendPacketOnQue(TArray<uint8>& OutPacket);
 protected:
 
 	// FTickableGameObject 인터페이스 구현
@@ -41,6 +43,14 @@ private:
 	FString IPAddress = TEXT("127.0.0.1");
 	uint16 port = 11021;
 
+	//TQueue는 스레드세이프한 자료구조임
+
 	class RecvWorker* recvWorker = nullptr;
-	TQueue<TArray<uint8>> PacketQueue;
+	TQueue<TArray<uint8>> RecvPacketQueue;
+
+
+	class SendWorker* sendWorker = nullptr;
+	TQueue<TArray<uint8>> SendQueue;
+
+	
 };

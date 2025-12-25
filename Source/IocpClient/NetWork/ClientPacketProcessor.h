@@ -13,7 +13,9 @@ class UClientGameInstance;
 class IOCPCLIENT_API ClientPacketProcessor
 {
 public:
-
+    /////////////////
+    /*수신 패킷 처리*/
+    /////////////////
     // 로그인 패킷 처리
     static void HandleLogin(UClientGameInstance* GameInstance, const TArray<uint8>& Data);
 
@@ -26,6 +28,9 @@ public:
     // 채팅 패킷 처리
     static void HandleChat(UClientGameInstance* GameInstance, const TArray<uint8>& Data);
 
+    /////////////////
+    /*송신 패킷 처리*/
+    /////////////////
 
 protected:
 

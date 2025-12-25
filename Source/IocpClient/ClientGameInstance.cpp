@@ -7,6 +7,7 @@
 #include "Networking.h"
 #include "IPAddress.h"
 #include "NetWork/RecvWorker.h"
+#include "NetWork/SendWorker.h"
 #include "Packet/PacketStruct.h"
 #include "NetWork/ClientPacketProcessor.h"
 
@@ -67,9 +68,7 @@ void UClientGameInstance::ConnectServer()
             GEngine->AddOnScreenDebugMessage(-1, 5.f, FColor::Green, ConnectMsg);
         }
 
-        //수신 스레드 시작
-        recvWorker = new RecvWorker(Socket,this);
-        recvWorker->Start();
+        OnConnected();
     }
     else
     {
@@ -82,6 +81,17 @@ void UClientGameInstance::ConnectServer()
     }
 }
 
+void UClientGameInstance::OnConnected()
+{
+    //수신 스레드 시작
+    recvWorker = new RecvWorker(Socket, this);
+    recvWorker->Start();
+
+    //송신 스레드 시작
+    sendWorker = new SendWorker(Socket, this);
+    sendWorker->Start();
+}
+
 void UClientGameInstance::DisConnectServer()
 {
     // 스레드 먼저 종료
@@ -90,6 +100,13 @@ void UClientGameInstance::DisConnectServer()
         recvWorker->Stop();
         delete recvWorker; // 소멸자에서 Thread Kill 호출됨
         recvWorker = nullptr;
+    }
+    // SendWorker 정리
+    if (sendWorker)
+    {
+        sendWorker->Stop();
+        delete sendWorker;
+        sendWorker = nullptr;
     }
 
     if (Socket)
@@ -107,36 +124,47 @@ void UClientGameInstance::DisConnectServer()
         Socket = nullptr;
         UE_LOG(LogTemp, Log, TEXT("연결 해제"));
     }
-}
 
-void UClientGameInstance::PushPacketOnQue(TArray<uint8>&& InPacket)
-{
-    //que에 패킷을 넣음
-    PacketQueue.Enqueue(MoveTemp(InPacket));
-}
-
-bool UClientGameInstance::PopPacketOnQue(TArray<uint8> OutPacket)
-{
-    return PacketQueue.Dequeue(OutPacket);
 }
 
 bool UClientGameInstance::EmptyQue()
 {
     //queue가 비었으면 true
-    return PacketQueue.IsEmpty();
+    return RecvPacketQueue.IsEmpty();
+}
+
+void UClientGameInstance::PushPacketOnQue(TArray<uint8>&& InPacket)
+{
+    //que에 패킷을 넣음
+    RecvPacketQueue.Enqueue(MoveTemp(InPacket));
+}
+
+bool UClientGameInstance::PopPacketOnQue(TArray<uint8>& OutPacket)
+{
+    return RecvPacketQueue.Dequeue(OutPacket);
+}
+
+void UClientGameInstance::SendPacket(TArray<uint8>&& InPacketData)
+{
+    SendQueue.Enqueue(MoveTemp(InPacketData));
+}
+bool UClientGameInstance::PopSendPacketOnQue(TArray<uint8>& OutPacket)
+{
+    return SendQueue.Dequeue(OutPacket);
 }
 
 void UClientGameInstance::Tick(float DeltaTime)
 {
+    //매 틱마다 확인하고 있는데 틱마다 말고 0.2초마다가 적당할듯
     ProcessPacket();
 }
 
 void UClientGameInstance::ProcessPacket()
 {
-    while (!PacketQueue.IsEmpty())//큐가 빌때까지 처리함
+    while (!RecvPacketQueue.IsEmpty())//큐가 빌때까지 처리함
     {
         TArray<uint8> PacketData;
-        if (PacketQueue.Dequeue(PacketData))
+        if (RecvPacketQueue.Dequeue(PacketData))
         {
             PacketHead* Header = reinterpret_cast<PacketHead*>(PacketData.GetData());
             
