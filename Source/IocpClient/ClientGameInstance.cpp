@@ -170,6 +170,11 @@ bool UClientGameInstance::PopSendPacketOnQue(TArray<uint8>& OutPacket)
     return SendQueue.Dequeue(OutPacket);
 }
 
+void UClientGameInstance::SendMovingData(const FVector& Location, const FRotator& Rotation)
+{
+    NetworkProcessor::HandleMoveReq(this, Location, Rotation);
+}
+
 void UClientGameInstance::EnterRoom(int32 RoomId)
 {
     NetworkProcessor::HandleEnterRoomReq(this,(uint16)RoomId);
@@ -219,6 +224,9 @@ void UClientGameInstance::ProcessPacket()
                 break;
             case PACKET_ID::NOTICE_ROOM_EXIT_USER:
                 ClientPacketProcessor::HandleNoticeRoomExit(this, PacketData);
+                break;
+            case PACKET_ID::UNIT_MOVING_DATA_RESPONSE:
+                ClientPacketProcessor::HandleMove(this, PacketData);
                 break;
             default :
                 break;

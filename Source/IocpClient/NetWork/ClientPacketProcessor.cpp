@@ -58,9 +58,10 @@ void ClientPacketProcessor::HandleNoticeRoomExit(UClientGameInstance* GameInstan
     GetObjectSubSystem(GameInstance)->DespawnUser(Pkt->UserId);
 }
 
-void ClientPacketProcessor::HandleMove(UClientGameInstance* GameInstance, const FVector& Location, const FRotator& Rotation)
+void ClientPacketProcessor::HandleMove(UClientGameInstance* GameInstance, const TArray<uint8>& Data)
 {
-
+    const PacketMoveRes* Pkt = reinterpret_cast<const PacketMoveRes*>(Data.GetData());
+    GetObjectSubSystem(GameInstance)->UpdateUserMovement(Pkt->UserId, FVector(Pkt->x, Pkt->y, Pkt->z),FRotator(0.f,Pkt->Yaw,0.f));
 }
 
 void ClientPacketProcessor::HandleChat(UClientGameInstance* GameInstance, const TArray<uint8>& Data)

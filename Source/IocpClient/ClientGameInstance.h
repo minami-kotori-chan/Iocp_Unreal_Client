@@ -30,6 +30,8 @@ public:
 	void SendPacket(TArray<uint8>&& InPacketData);//데이터를 넣을때는 반드시 move해야함
 	bool PopSendPacketOnQue(TArray<uint8>& OutPacket);
 
+	void SendMovingData(const FVector& Location, const FRotator& Rotation);
+
 	UFUNCTION(BlueprintCallable)
 	void EnterRoom(int32 RoomId);
 

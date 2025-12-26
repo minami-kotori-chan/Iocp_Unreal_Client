@@ -11,6 +11,7 @@
 #include "EnhancedInputComponent.h"
 #include "EnhancedInputSubsystems.h"
 #include "InputActionValue.h"
+#include "ClientGameInstance.h"
 
 //////////////////////////////////////////////////////////////////////////
 // ATP_ThirdPersonCharacter
@@ -65,6 +66,38 @@ void APlayerCharacter::SetupPlayerInputComponent(UInputComponent* PlayerInputCom
 	else
 	{
 		UE_LOG(LogTemp, Error, TEXT("'%s' Failed to find an Enhanced Input component! This template is built to use the Enhanced Input system. If you intend to use the legacy system, then you will need to update this C++ file."), *GetNameSafe(this));
+	}
+}
+
+void APlayerCharacter::Tick(float DeltaTime)
+{
+	Super::Tick(DeltaTime);
+
+	// 1. 타이머 누적
+	MoveSendTimer += DeltaTime;
+
+	// 2. 0.2초마다 체크
+	if (MoveSendTimer >= MoveSendInterval)
+	{
+		// 타이머 초기화
+		MoveSendTimer -= MoveSendInterval;
+
+		// 현재 위치 가져오기
+		FVector CurrentLocation = GetActorLocation();
+
+		// 이전 위치와 비교하여 실제로 움직였을 때만 전송
+		if (FVector::DistSquared(CurrentLocation, LastSentLocation) > 1.0f)
+		{
+			UClientGameInstance* GI = Cast<UClientGameInstance>(GetGameInstance());
+			if (GI)
+			{
+				// 요청하신 함수 호출
+				GI->SendMovingData(CurrentLocation, GetActorRotation());
+
+				// 마지막 전송 위치 갱신
+				LastSentLocation = CurrentLocation;
+			}
+		}
 	}
 }
 

@@ -40,6 +40,8 @@ protected:
 
 	virtual void SetupPlayerInputComponent(class UInputComponent* PlayerInputComponent) override;
 
+	virtual void Tick(float DeltaTime) override;
+
 private:
 	/** Camera boom positioning the camera behind the character */
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = Camera, meta = (AllowPrivateAccess = "true"))
@@ -64,4 +66,14 @@ private:
 	/** Look Input Action */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = Input, meta = (AllowPrivateAccess = "true"))
 	UInputAction* LookAction;
+
+	// 전송 주기 관리 타이머
+	float MoveSendTimer = 0.0f;
+
+	// 전송 간격 (0.2초)
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = NetWorkSend, meta = (AllowPrivateAccess = "true"))
+	float MoveSendInterval = 0.2f;
+
+	// 불필요한 패킷 전송을 막기 위한 마지막 전송 위치 저장
+	FVector LastSentLocation = FVector::ZeroVector;
 };

@@ -36,7 +36,7 @@ public:
     static void HandleNoticeRoomExit(UClientGameInstance* GameInstance, const TArray<uint8>& Data);
 
     // 이동 패킷 처리
-    static void HandleMove(UClientGameInstance* GameInstance, const FVector& Location, const FRotator& Rotation);
+    static void HandleMove(UClientGameInstance* GameInstance, const TArray<uint8>& Data);
 
     // 채팅 패킷 처리
     static void HandleChat(UClientGameInstance* GameInstance, const TArray<uint8>& Data);

@@ -93,6 +93,8 @@ void UWorldObjectSubSystem::DespawnUser(int32 UserID)
 
 void UWorldObjectSubSystem::UpdateUserMovement(int32 UserID, FVector Location, FRotator Rotation)
 {
+	//UE_LOG(LogTemp, Log, TEXT("%d번 유저 좌표 갱신 %s"), UserID, *Location.ToString());
+	/*
 	if (AActor** FoundActor = PlayerMap.Find(UserID))
 	{
 		AActor* Character = *FoundActor;
@@ -101,7 +103,23 @@ void UWorldObjectSubSystem::UpdateUserMovement(int32 UserID, FVector Location, F
 		// 지금은 단순히 순간이동
 		Character->SetActorLocation(Location);
 		Character->SetActorRotation(Rotation);
+		UE_LOG(LogTemp, Log, TEXT("동기화 완료"));
 	}
+	*/
+	if (this->UserId == UserID) return;
+	if (AActor** FoundActor = PlayerMap.Find(UserID))
+	{
+		AActor* Character = *FoundActor;
+
+		if (IsValid(Character))
+		{
+			Character->SetActorLocation(Location);
+			Character->SetActorRotation(Rotation);
+			//UE_LOG(LogTemp, Log, TEXT("동기화 완료"));
+		}
+		
+	}
+	
 }
 
 AActor* UWorldObjectSubSystem::FindUser(int32 UserID)
