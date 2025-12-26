@@ -4,6 +4,7 @@
 #include "WorldObjectSubSystem.h"
 #include "Kismet/GameplayStatics.h"
 #include "Engine/World.h"
+#include "OtherCharacter.h"
 
 void UWorldObjectSubSystem::Initialize(FSubsystemCollectionBase& Collection)
 {
@@ -93,7 +94,7 @@ void UWorldObjectSubSystem::DespawnUser(int32 UserID)
 
 void UWorldObjectSubSystem::UpdateUserMovement(int32 UserID, FVector Location, FRotator Rotation)
 {
-	//UE_LOG(LogTemp, Log, TEXT("%d번 유저 좌표 갱신 %s"), UserID, *Location.ToString());
+	UE_LOG(LogTemp, Log, TEXT("%d번 유저 좌표 갱신 %s"), UserID, *Location.ToString());
 	/*
 	if (AActor** FoundActor = PlayerMap.Find(UserID))
 	{
@@ -110,11 +111,13 @@ void UWorldObjectSubSystem::UpdateUserMovement(int32 UserID, FVector Location, F
 	if (AActor** FoundActor = PlayerMap.Find(UserID))
 	{
 		AActor* Character = *FoundActor;
+		AOtherPlayerCharacter* OtherCharacter = Cast<AOtherPlayerCharacter>(Character);
 
-		if (IsValid(Character))
+		if (OtherCharacter)
 		{
-			Character->SetActorLocation(Location);
-			Character->SetActorRotation(Rotation);
+			//Character->SetActorLocation(Location);
+			//Character->SetActorRotation(Rotation);
+			OtherCharacter->SetDestination(Location, Rotation);
 			//UE_LOG(LogTemp, Log, TEXT("동기화 완료"));
 		}
 		

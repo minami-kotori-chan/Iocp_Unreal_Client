@@ -72,7 +72,7 @@ private:
 
 	// 전송 간격 (0.2초)
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = NetWorkSend, meta = (AllowPrivateAccess = "true"))
-	float MoveSendInterval = 0.2f;
+	float MoveSendInterval = 0.1f;
 
 	// 불필요한 패킷 전송을 막기 위한 마지막 전송 위치 저장
 	FVector LastSentLocation = FVector::ZeroVector;

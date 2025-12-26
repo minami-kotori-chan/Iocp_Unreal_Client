@@ -6,12 +6,6 @@
 #include "GameFramework/Character.h"
 #include "OtherCharacter.generated.h"
 
-class USpringArmComponent;
-class UCameraComponent;
-class UInputMappingContext;
-class UInputAction;
-struct FInputActionValue;
-
 UCLASS()
 class IOCPCLIENT_API AOtherPlayerCharacter : public ACharacter
 {
@@ -19,11 +13,21 @@ class IOCPCLIENT_API AOtherPlayerCharacter : public ACharacter
 	
 public:
 	AOtherPlayerCharacter();
-
+	void SetDestination(FVector& DestinyV,FRotator& DestinyR);
 
 protected:
 	virtual void BeginPlay() override;
+	virtual void Tick(float DeltaTime) override;
+
+	bool IsPlayer = false;
+
+	UPROPERTY(BlueprintReadOnly, Category = "Movement")
+	FVector SimulatedAcceleration;
+
 private:
 
+	FVector DestinationLocationVector;
+	FRotator DestinationLocationRotate;
 
+	
 };
