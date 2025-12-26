@@ -60,4 +60,7 @@ private:
 
 	UPROPERTY(EditAnywhere)
 	TSubclassOf<AActor> PlayerClass;
+
+	UPROPERTY(EditAnywhere)
+	TSubclassOf<AActor> OtherPlayerClass;
 };

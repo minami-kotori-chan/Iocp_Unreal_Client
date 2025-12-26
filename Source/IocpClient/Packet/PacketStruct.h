@@ -52,6 +52,8 @@ enum class PACKET_ID : UINT16
 
 	NOTICE_ROOM_NEW_USER = 3000 ,
 	NOTICE_ROOM_EXIT_USER = 3001 ,
+
+	UNIT_MOVING_DATA = 4000,
 };
 #pragma pack(push, 1)
 

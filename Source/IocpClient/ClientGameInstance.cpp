@@ -78,6 +78,7 @@ void UClientGameInstance::ConnectServer()
         {
             // 게임모드에 설정된 값을 서브시스템에 전달
             MySubsystem->PlayerClass = this->PlayerClass;
+            MySubsystem->OtherPlayerClass = this->OtherPlayerClass;
         }
     }
     else

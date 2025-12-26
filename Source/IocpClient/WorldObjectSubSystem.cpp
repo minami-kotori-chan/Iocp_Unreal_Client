@@ -28,7 +28,9 @@ void UWorldObjectSubSystem::SpawnUser(int32 UserID, FVector Location, FRotator R
 	UWorld* World = GetWorld();
 	if (!World) return;
 
-	UClass* CharacterClass = PlayerClass;
+	UClass* CharacterClass;
+	bIsMyPlayer ? CharacterClass = PlayerClass : CharacterClass = OtherPlayerClass;
+	
 
 	if (!CharacterClass)
 	{

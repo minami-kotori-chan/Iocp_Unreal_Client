@@ -40,6 +40,7 @@ public:
 	void ExitRoom();
 
 	TSubclassOf<AActor> PlayerClass;
+	TSubclassOf<AActor> OtherPlayerClass;
 protected:
 
 private:
