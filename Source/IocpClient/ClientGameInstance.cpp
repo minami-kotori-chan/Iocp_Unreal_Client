@@ -169,6 +169,16 @@ bool UClientGameInstance::PopSendPacketOnQue(TArray<uint8>& OutPacket)
     return SendQueue.Dequeue(OutPacket);
 }
 
+void UClientGameInstance::EnterRoom(int32 RoomId)
+{
+    NetworkProcessor::HandleEnterRoomReq(this,(uint16)RoomId);
+}
+
+void UClientGameInstance::ExitRoom()
+{
+    NetworkProcessor::HandleExitRoomReq(this);
+}
+
 void UClientGameInstance::Tick(float DeltaTime)
 {
     //매 틱마다 확인하고 있는데 틱마다 말고 0.2초마다가 적당할듯
@@ -204,6 +214,9 @@ void UClientGameInstance::ProcessPacket()
                 ClientPacketProcessor::HandleNoticeRoomEnter(this, PacketData);
                 break;
             case PACKET_ID::EXIT_ROOM_RESPONSE:
+                ClientPacketProcessor::HandleRoomExit(this, PacketData);
+                break;
+            case PACKET_ID::NOTICE_ROOM_EXIT_USER:
                 ClientPacketProcessor::HandleNoticeRoomExit(this, PacketData);
                 break;
             default :

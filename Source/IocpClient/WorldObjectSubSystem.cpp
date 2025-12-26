@@ -58,8 +58,13 @@ void UWorldObjectSubSystem::SpawnUser(int32 UserID, FVector Location, FRotator R
 			APlayerController* PC = World->GetFirstPlayerController();
 			if (PC)
 			{
-				//PC->Possess(StaticCast<APawn*>(NewUser));
-				UE_LOG(LogTemp, Log, TEXT("%d번 유저 플레이어 컨트롤"), UserID);
+				APawn* CharacterPawn = Cast<APawn>(NewUser);
+				if (CharacterPawn) 
+				{
+					PC->Possess(CharacterPawn);
+					UE_LOG(LogTemp, Log, TEXT("%d번 유저 플레이어 컨트롤"), UserID);
+				}
+				
 			}
 		}
 	}
@@ -80,7 +85,7 @@ void UWorldObjectSubSystem::DespawnUser(int32 UserID)
 
 		// 3. 맵에서 제거
 		PlayerMap.Remove(UserID);
-		UE_LOG(LogTemp, Log, TEXT("Despawned User %d"), UserID);
+		UE_LOG(LogTemp, Log, TEXT("%d번 유저 삭제"), UserID);
 	}
 }
 
@@ -104,4 +109,22 @@ AActor* UWorldObjectSubSystem::FindUser(int32 UserID)
 		return *FoundActor;
 	}
 	return nullptr;
+}
+
+void UWorldObjectSubSystem::ExitRoom()
+{
+	// 해시에 있는 모든 액터 순회
+	for (auto& Elem : PlayerMap)
+	{
+		AActor* ActorRemove = Elem.Value;
+
+		if (IsValid(ActorRemove))
+		{
+			ActorRemove->Destroy();
+		}
+	}
+
+	PlayerMap.Empty();
+	PlayerRoomId = -1;
+	UserId = -1;
 }

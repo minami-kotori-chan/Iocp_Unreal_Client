@@ -29,6 +29,9 @@ public:
     // 방입장 알림 패킷 처리
     static void HandleNoticeRoomEnter(UClientGameInstance* GameInstance, const TArray<uint8>& Data);
 
+    // 방퇴장 요청 응답 처리
+    static void HandleRoomExit(UClientGameInstance* GameInstance, const TArray<uint8>& Data);
+
     // 방퇴장 알림 처리
     static void HandleNoticeRoomExit(UClientGameInstance* GameInstance, const TArray<uint8>& Data);
 

@@ -34,7 +34,6 @@ void ClientPacketProcessor::HandleRoomEnter(UClientGameInstance* GameInstance, c
     GetObjectSubSystem(GameInstance)->ChangeUserId(Pkt->UserId);
 
     UE_LOG(LogTemp, Log, TEXT("방입장 완료 : %d"), Pkt->RoomId);
-    UE_LOG(LogTemp, Log, TEXT("유저 아이디 : %d"), Pkt->UserId);
 }
 
 void ClientPacketProcessor::HandleNoticeRoomEnter(UClientGameInstance* GameInstance, const TArray<uint8>& Data)
@@ -48,9 +47,15 @@ void ClientPacketProcessor::HandleNoticeRoomEnter(UClientGameInstance* GameInsta
 
 }
 
+void ClientPacketProcessor::HandleRoomExit(UClientGameInstance* GameInstance, const TArray<uint8>& Data)
+{
+    GetObjectSubSystem(GameInstance)->ExitRoom();
+}
+
 void ClientPacketProcessor::HandleNoticeRoomExit(UClientGameInstance* GameInstance, const TArray<uint8>& Data)
 {
-
+    const NoticeUserExit* Pkt = reinterpret_cast<const NoticeUserExit*>(Data.GetData());
+    GetObjectSubSystem(GameInstance)->DespawnUser(Pkt->UserId);
 }
 
 void ClientPacketProcessor::HandleMove(UClientGameInstance* GameInstance, const FVector& Location, const FRotator& Rotation)

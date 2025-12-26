@@ -49,6 +49,13 @@ void NetworkProcessor::HandleEnterRoomReq(UClientGameInstance* GameInstance, con
 
 void NetworkProcessor::HandleExitRoomReq(UClientGameInstance* GameInstance)
 {
+    PacketHead Packet;
+    Packet.PacketId = PACKET_ID::GAME_ROOM_EXIT_REQUEST;
+    Packet.PacketSize = sizeof(PacketHead);
+
+    PushPacketOnQue(GameInstance, (uint8*)&Packet, Packet.PacketSize);
+
+    UE_LOG(LogTemp, Log, TEXT("[Send] RoomExitPacket"));
 
 }
 

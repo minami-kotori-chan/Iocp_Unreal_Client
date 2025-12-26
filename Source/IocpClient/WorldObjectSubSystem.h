@@ -37,6 +37,7 @@ public:
 	void ChangeUserId(int32 UId) { UserId = UId; };
 	int32 GetUserId() { return UserId; };
 
+	void ExitRoom();
 
 	TSubclassOf<AActor> PlayerClass;
 protected:
