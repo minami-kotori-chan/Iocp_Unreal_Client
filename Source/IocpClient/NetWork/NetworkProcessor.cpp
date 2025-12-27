@@ -78,9 +78,36 @@ void NetworkProcessor::HandleMoveReq(UClientGameInstance* GameInstance, const FV
     PushPacketOnQue(GameInstance, (uint8*)&Packet, Packet.PacketSize);
 }
 
-void NetworkProcessor::HandleChatReq(UClientGameInstance* GameInstance, const TArray<uint8>& Data)
+void NetworkProcessor::HandleChatReq(UClientGameInstance* GameInstance, const FString& Message)
 {
+    //  FString(TCHAR)을 UTF-8(char)로 변환
+    // *Message는 FString 내부의 TCHAR 배열 포인터를 반환
+    FTCHARToUTF8 Convert(*Message);
 
+
+    MessagePacket Packet;
+    Packet.PacketId = PACKET_ID::GAME_MESSAGE_REQUEST;
+
+    // 변환된 UTF-8 문자열의 실제 바이트 길이를 사용
+    int32 MsgLength = Convert.Length();
+    Packet.PacketSize = MsgLength + sizeof(PacketHead);
+
+    // Packet.Msg가 고정 배열(예: char Msg[1024])이라고 가정합니다.
+
+    if (MsgLength < sizeof(Packet.Msg))
+    {
+        // Convert.Get()은 변환된 char* 포인터를 반환
+        FMemory::Memcpy(Packet.Msg, Convert.Get(), MsgLength);
+
+        Packet.Msg[MsgLength] = '\0';
+    }
+    else
+    {
+        UE_LOG(LogTemp, Warning, TEXT("메세지가 너무 깁니다."));
+        return;
+    }
+
+    PushPacketOnQue(GameInstance, (uint8*)&Packet, Packet.PacketSize);
 }
 
 void NetworkProcessor::PushPacketOnQue(UClientGameInstance* GameInstance,TArray<uint8>&& Data)

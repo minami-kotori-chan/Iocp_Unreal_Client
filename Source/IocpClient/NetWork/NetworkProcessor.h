@@ -33,7 +33,7 @@ public:
     static void HandleMoveReq(UClientGameInstance* GameInstance, const FVector& Location, const FRotator& Rotation,const uint8 State);
 
     // 채팅 패킷 처리
-    static void HandleChatReq(UClientGameInstance* GameInstance, const TArray<uint8>& Data);
+    static void HandleChatReq(UClientGameInstance* GameInstance, const FString& Message);
 
     
 

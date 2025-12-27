@@ -30,6 +30,8 @@ public:
 	// 이동 동기화
 	void UpdateUserMovement(int32 UserID, FVector Location, FRotator Rotation, uint8 State=0);
 
+	void UpdateChatting(int32 UserID,FString& Message);
+
 	//유저 검색
 	AActor* FindUser(int32 UserID);
 

@@ -66,15 +66,16 @@ void ClientPacketProcessor::HandleMove(UClientGameInstance* GameInstance, const 
 
 void ClientPacketProcessor::HandleChat(UClientGameInstance* GameInstance, const TArray<uint8>& Data)
 {
-	const MessagePacket* Pkt = reinterpret_cast<const MessagePacket*>(Data.GetData());
+	const MessagePacketResponse* Pkt = reinterpret_cast<const MessagePacketResponse*>(Data.GetData());
     // 패킷 헤더에 적힌 전체 크기에서 헤더 크기를 빼서 길이 계산
-    int32 HeaderSize = sizeof(PacketHead);
-    int32 MsgLen = Pkt->PacketSize - HeaderSize;
+    int32 MsgLen = Pkt->PacketSize - sizeof(PacketHead) - sizeof(Pkt->UserId);
 
     // 문자열 생성
     FString Msg = FString(MsgLen, UTF8_TO_TCHAR(Pkt->Msg));
 
     UE_LOG(LogTemp, Log, TEXT("채팅 수신: %s"), *Msg);
+
+    GetObjectSubSystem(GameInstance)->UpdateChatting(Pkt->UserId,Msg);
 }
 
 UWorldObjectSubSystem* ClientPacketProcessor::GetObjectSubSystem(UClientGameInstance* GameInstance)

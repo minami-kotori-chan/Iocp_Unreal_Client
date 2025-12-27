@@ -1,4 +1,4 @@
-// Fill out your copyright notice in the Description page of Project Settings.
+ï»¿// Fill out your copyright notice in the Description page of Project Settings.
 
 
 #include "PlayerCharacter.h"
@@ -12,6 +12,8 @@
 #include "EnhancedInputSubsystems.h"
 #include "InputActionValue.h"
 #include "ClientGameInstance.h"
+#include "ChatWidget.h"
+#include "GameFramework/PlayerController.h"
 
 //////////////////////////////////////////////////////////////////////////
 // ATP_ThirdPersonCharacter
@@ -64,6 +66,7 @@ void APlayerCharacter::SetupPlayerInputComponent(UInputComponent* PlayerInputCom
 
 		// Looking
 		EnhancedInputComponent->BindAction(LookAction, ETriggerEvent::Triggered, this, &APlayerCharacter::Look);
+		EnhancedInputComponent->BindAction(ChatAction, ETriggerEvent::Completed, this, &APlayerCharacter::Chat);
 	}
 	else
 	{
@@ -75,25 +78,25 @@ void APlayerCharacter::Tick(float DeltaTime)
 {
 	Super::Tick(DeltaTime);
 	
-	// Å¸ÀÌ¸Ó ´©Àû
+	// íƒ€ì´ë¨¸ ëˆ„ì 
 	MoveSendTimer += DeltaTime;
 
-	// 0.1ÃÊ¸¶´Ù Ã¼Å©
+	// 0.1ì´ˆë§ˆë‹¤ ì²´í¬
 	if (MoveSendTimer >= MoveSendInterval)
 	{
-		// Å¸ÀÌ¸Ó ÃÊ±âÈ­
+		// íƒ€ì´ë¨¸ ì´ˆê¸°í™”
 		MoveSendTimer -= MoveSendInterval;
 
 		if (!GetCharacterMovement()->IsFalling())
 		{
-			// ¶¥¿¡ ÀÖ´Â »óÅÂ
+			// ë•…ì— ìˆëŠ” ìƒíƒœ
 			CharacterState = ECharacterState::Idle;
 		}
 
-		// ÇöÀç À§Ä¡ °¡Á®¿À±â
+		// í˜„ì¬ ìœ„ì¹˜ ê°€ì ¸ì˜¤ê¸°
 		FVector CurrentLocation = GetActorLocation();
 
-		// ÀÌÀü À§Ä¡¿Í ºñ±³ÇÏ¿© ½ÇÁ¦·Î ¿òÁ÷¿´À» ¶§¸¸ Àü¼Û
+		// ì´ì „ ìœ„ì¹˜ì™€ ë¹„êµí•˜ì—¬ ì‹¤ì œë¡œ ì›€ì§ì˜€ì„ ë•Œë§Œ ì „ì†¡
 		if (FVector::DistSquared(CurrentLocation, LastSentLocation) > 1.0f)
 		{
 			UClientGameInstance* GI = Cast<UClientGameInstance>(GetGameInstance());
@@ -101,7 +104,7 @@ void APlayerCharacter::Tick(float DeltaTime)
 			{
 				GI->SendMovingData(CurrentLocation, GetActorRotation(), (uint8)CharacterState);
 
-				// ¸¶Áö¸· Àü¼Û À§Ä¡ °»½Å
+				// ë§ˆì§€ë§‰ ì „ì†¡ ìœ„ì¹˜ ê°±ì‹ 
 				LastSentLocation = CurrentLocation;
 			}
 		}
@@ -114,8 +117,54 @@ void APlayerCharacter::Jump()
 	CharacterState = ECharacterState::Jumping;
 
 	Cast<UClientGameInstance>(GetGameInstance())->SendMovingData(GetActorLocation(), GetActorRotation(), (uint8)CharacterState);
-	// ¸¶Áö¸· Àü¼Û À§Ä¡ °»½Å
+	// ë§ˆì§€ë§‰ ì „ì†¡ ìœ„ì¹˜ ê°±ì‹ 
 	LastSentLocation = GetActorLocation();
+}
+
+void APlayerCharacter::BeginPlay()
+{
+	Super::BeginPlay();
+
+	
+}
+
+void APlayerCharacter::PossessedBy(AController* NewController)
+{
+	Super::PossessedBy(NewController);
+
+
+	APlayerController* PC = Cast<APlayerController>(GetController());
+
+	ChatWidgetInstance = CreateWidget<UChatWidget>(PC, ChatWidgetClass);
+	if (ChatWidgetInstance)
+	{
+		ChatWidgetInstance->AddToViewport();
+	}
+
+}
+
+void APlayerCharacter::Chat()
+{
+	UE_LOG(LogTemp, Error, TEXT("ì±—í•¨ìˆ˜ ì‹¤í–‰"));
+	// ì±„íŒ… ìœ„ì ¯ì´ ìœ íš¨í•œì§€ í™•ì¸
+	if (ChatWidgetInstance)
+	{
+		APlayerController* PC = Cast<APlayerController>(GetController());
+		if (PC)
+		{
+			// ìœ„ì ¯ì— í¬ì»¤ìŠ¤ ìš”ì²­
+			ChatWidgetInstance->FocusChatInput();
+
+			// ì…ë ¥ ëª¨ë“œë¥¼ UI ìš°ì„ ìœ¼ë¡œ ë³€ê²½ (ê·¸ë˜ì•¼ ì—”í„° ëˆ„ë¥¸ ë’¤ ì›€ì§ì´ì§€ ì•Šê³  ê¸€ì´ ì¨ì§)
+			//FInputModeUIOnly UIInputMode;
+			//UIInputMode.SetWidgetToFocus(ChatWidgetInstance->GetCachedWidget()); // í¬ì»¤ìŠ¤ ëŒ€ìƒ ì§€ì •
+			// LockMouseToViewportBehaviorëŠ” ìƒí™©ì— ë”°ë¼ ì¡°ì ˆ
+
+			//PC->SetInputMode(UIInputMode);
+			// ë§ˆìš°ìŠ¤ ì»¤ì„œê°€ í•„ìš”í•˜ë©´ true (ë³´í†µ ì±„íŒ…ì¹  ë• í•„ìš” ì—†ìœ¼ë‚˜ ìƒí™©ì— ë”°ë¼ ë‹¤ë¦„)
+			// PC->SetShowMouseCursor(true); 
+		}
+	}
 }
 
 void APlayerCharacter::Move(const FInputActionValue& Value)

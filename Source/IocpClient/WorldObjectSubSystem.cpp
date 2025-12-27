@@ -126,6 +126,11 @@ void UWorldObjectSubSystem::UpdateUserMovement(int32 UserID, FVector Location, F
 	
 }
 
+void UWorldObjectSubSystem::UpdateChatting(int32 UserID, FString& Message)
+{
+
+}
+
 AActor* UWorldObjectSubSystem::FindUser(int32 UserID)
 {
 	if (AActor** FoundActor = PlayerMap.Find(UserID))
