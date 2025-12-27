@@ -61,7 +61,7 @@ void ClientPacketProcessor::HandleNoticeRoomExit(UClientGameInstance* GameInstan
 void ClientPacketProcessor::HandleMove(UClientGameInstance* GameInstance, const TArray<uint8>& Data)
 {
     const PacketMoveRes* Pkt = reinterpret_cast<const PacketMoveRes*>(Data.GetData());
-    GetObjectSubSystem(GameInstance)->UpdateUserMovement(Pkt->UserId, FVector(Pkt->x, Pkt->y, Pkt->z),FRotator(0.f,Pkt->Yaw,0.f));
+    GetObjectSubSystem(GameInstance)->UpdateUserMovement(Pkt->UserId, FVector(Pkt->x, Pkt->y, Pkt->z),FRotator(0.f,Pkt->Yaw,0.f),Pkt->State);
 }
 
 void ClientPacketProcessor::HandleChat(UClientGameInstance* GameInstance, const TArray<uint8>& Data)

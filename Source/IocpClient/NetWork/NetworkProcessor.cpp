@@ -61,13 +61,19 @@ void NetworkProcessor::HandleExitRoomReq(UClientGameInstance* GameInstance)
 
 void NetworkProcessor::HandleMoveReq(UClientGameInstance* GameInstance, const FVector& Location, const FRotator& Rotation)
 {
-    PacketMoveReq Packet;
+    HandleMoveReq(GameInstance, Location, Rotation,0);
+}
+
+void NetworkProcessor::HandleMoveReq(UClientGameInstance* GameInstance, const FVector& Location, const FRotator& Rotation, const uint8 State)
+{
+    PacketMoveReqWithState Packet;
     Packet.PacketId = PACKET_ID::UNIT_MOVING_DATA_REQUEST;
-    Packet.PacketSize = sizeof(PacketMoveReq);
+    Packet.PacketSize = sizeof(PacketMoveReqWithState);
     Packet.x = Location.X;
     Packet.y = Location.Y;
     Packet.z = Location.Z;
     Packet.Yaw = Rotation.Yaw;
+    Packet.State = State;
 
     PushPacketOnQue(GameInstance, (uint8*)&Packet, Packet.PacketSize);
 }

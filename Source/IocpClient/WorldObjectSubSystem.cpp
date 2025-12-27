@@ -92,7 +92,7 @@ void UWorldObjectSubSystem::DespawnUser(int32 UserID)
 	}
 }
 
-void UWorldObjectSubSystem::UpdateUserMovement(int32 UserID, FVector Location, FRotator Rotation)
+void UWorldObjectSubSystem::UpdateUserMovement(int32 UserID, FVector Location, FRotator Rotation,uint8 State)
 {
 	UE_LOG(LogTemp, Log, TEXT("%d번 유저 좌표 갱신 %s"), UserID, *Location.ToString());
 	/*
@@ -118,6 +118,7 @@ void UWorldObjectSubSystem::UpdateUserMovement(int32 UserID, FVector Location, F
 			//Character->SetActorLocation(Location);
 			//Character->SetActorRotation(Rotation);
 			OtherCharacter->SetDestination(Location, Rotation);
+			OtherCharacter->SetCharacterState(State);
 			//UE_LOG(LogTemp, Log, TEXT("동기화 완료"));
 		}
 		

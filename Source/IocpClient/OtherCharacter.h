@@ -4,6 +4,7 @@
 
 #include "CoreMinimal.h"
 #include "GameFramework/Character.h"
+#include "ECharacterState.h"
 #include "OtherCharacter.generated.h"
 
 UCLASS()
@@ -14,6 +15,7 @@ class IOCPCLIENT_API AOtherPlayerCharacter : public ACharacter
 public:
 	AOtherPlayerCharacter();
 	void SetDestination(FVector& DestinyV,FRotator& DestinyR);
+	void SetCharacterState(uint8 State);
 
 protected:
 	virtual void BeginPlay() override;
@@ -23,6 +25,9 @@ protected:
 
 	UPROPERTY(BlueprintReadOnly, Category = "Movement")
 	FVector SimulatedAcceleration;
+
+	ECharacterState CharacterState = ECharacterState::Idle;
+	ECharacterState LastSentState = ECharacterState::Idle;
 
 private:
 

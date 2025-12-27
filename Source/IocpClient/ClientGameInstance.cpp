@@ -170,9 +170,9 @@ bool UClientGameInstance::PopSendPacketOnQue(TArray<uint8>& OutPacket)
     return SendQueue.Dequeue(OutPacket);
 }
 
-void UClientGameInstance::SendMovingData(const FVector& Location, const FRotator& Rotation)
+void UClientGameInstance::SendMovingData(const FVector& Location, const FRotator& Rotation,uint8 State)
 {
-    NetworkProcessor::HandleMoveReq(this, Location, Rotation);
+    NetworkProcessor::HandleMoveReq(this, Location, Rotation,State);
 }
 
 void UClientGameInstance::EnterRoom(int32 RoomId)

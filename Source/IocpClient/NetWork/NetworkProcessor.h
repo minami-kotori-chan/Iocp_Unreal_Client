@@ -29,6 +29,9 @@ public:
     // 이동 패킷 처리
     static void HandleMoveReq(UClientGameInstance* GameInstance, const FVector& Location, const FRotator& Rotation);
 
+    // 이동 패킷 처리(상태 추가)
+    static void HandleMoveReq(UClientGameInstance* GameInstance, const FVector& Location, const FRotator& Rotation,const uint8 State);
+
     // 채팅 패킷 처리
     static void HandleChatReq(UClientGameInstance* GameInstance, const TArray<uint8>& Data);
 

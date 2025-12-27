@@ -70,6 +70,13 @@ struct LPacket {//패킷정보랑 실제 데이터의 주소를 저장하는 구
 	//char* pData;
 	char pData[MAX_PACKET_SIZE];
 };
+struct LpPacket {//LPacket포인터버전(큐에 넣고 뺄때 아니면 굳이 복사 안해도 되니까)
+	PACKET_ID PacketId = PACKET_ID::INVALID;
+	UINT16 PacketSize;
+	UINT32 ClientIdx;
+	char* pData;
+	//char pData[MAX_PACKET_SIZE];
+};
 struct LPacketResult : LPacket {
 	bool Success;
 };
@@ -122,10 +129,14 @@ struct PacketMoveReq : PacketHead {//이동 동기화 패킷 (요청)
 	float z;
 	float Yaw; // 회전값
 };
-struct PacketMoveRes : PacketMoveReq {//이동 동기화 패킷 (응답)
+struct PacketMoveReqWithState : PacketMoveReq {//이동 동기화 패킷 (요청) (상태 추가)
+	UINT8 State;
+};
+
+struct PacketMoveRes : PacketMoveReqWithState {//이동 동기화 패킷 (응답)
 	UINT32 UserId;
 };
-struct NoticeNewUserEnter : PacketHead {//들어온 유저 알림
+struct NoticeNewUserEnter : PacketHead {//들어온 유저(유저 아이디없음) 알림
 	char UserName[MAX_USERNAME_LENGTH];
 	UINT8 NameSize;
 };

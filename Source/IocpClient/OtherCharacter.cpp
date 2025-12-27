@@ -1,4 +1,4 @@
-// Fill out your copyright notice in the Description page of Project Settings.
+ï»¿// Fill out your copyright notice in the Description page of Project Settings.
 
 
 #include "OtherCharacter.h"
@@ -47,6 +47,28 @@ void AOtherPlayerCharacter::SetDestination(FVector& DestinyV, FRotator& DestinyR
 	DestinationLocationRotate = DestinyR;
 }
 
+void AOtherPlayerCharacter::SetCharacterState(uint8 State)
+{
+	
+	ECharacterState NewState = (ECharacterState)State;
+
+	if (NewState != CharacterState)
+	{
+		CharacterState = (ECharacterState)State;
+		if (NewState == ECharacterState::Jumping)
+		{
+			// ê±·ê³  ìˆë‹¤ê°€ ì í”„ íŒ¨í‚·ì´ ì˜¤ë©´ ì¦‰ì‹œ ì í”„
+			if (!GetCharacterMovement()->IsFalling())
+			{
+				Jump();
+				UE_LOG(LogTemp, Log, TEXT("ì í”„ ìˆ˜ì‹ "));
+			}
+		}
+	}
+	
+
+}
+
 void AOtherPlayerCharacter::BeginPlay()
 {
 	Super::BeginPlay();
@@ -61,34 +83,32 @@ void AOtherPlayerCharacter::Tick(float DeltaTime)
 	
 	if (IsPlayer) return;
     
-    // 1. ¸ñÇ¥ ÁöÁ¡±îÁöÀÇ °Å¸®¿Í ¹æÇâ °è»ê
+    // 1. ëª©í‘œ ì§€ì ê¹Œì§€ì˜ ê±°ë¦¬ì™€ ë°©í–¥ ê³„ì‚°
     FVector CurrentLocation = GetActorLocation();
     FVector DirectionVector = DestinationLocationVector - CurrentLocation;
 
-    // Áö»ó ÀÌµ¿ Ä³¸¯ÅÍ¶ó¸é ZÃà(³ôÀÌ) Â÷ÀÌ´Â ¹«½ÃÇÏ´Â °ÍÀÌ ÁÁ½À´Ï´Ù. 
-    // (°æ»ç·Î µî¿¡¼­ ¶¥À» ÆÄ°íµé°Å³ª ÇÏ´Ã·Î ¶ß·Á´Â ¿òÁ÷ÀÓ ¹æÁö)
     DirectionVector.Z = 0.0f;
 
     float Distance = DirectionVector.Size();
 
-    // 2. ÀÌµ¿ ÀÔ·Â Ã³¸® (Movement Input)
-    // ¸ñÇ¥¿¡ °ÅÀÇ µµÂøÇß´Ù¸é(¿¹: 10cm ÀÌ³») ÀÔ·ÂÀ» ¸ØÃç¼­ ¶³¸²(Jittering) ¹æÁö
+    // ì´ë™ ì…ë ¥ ì²˜ë¦¬
+    // ëª©í‘œì— ê±°ì˜ ë„ì°©í–ˆë‹¤ë©´ ì…ë ¥ì„ ë©ˆì¶¤
     float AcceptanceRadius = 10.0f;
 
     if (Distance > AcceptanceRadius)
     {
-        // ¹æÇâ Á¤±ÔÈ­ (Å©±â¸¦ 1·Î ¸¸µê)
+        // ë°©í–¥ ì •ê·œí™” (í¬ê¸°ë¥¼ 1ë¡œ ë§Œë“¦)
         DirectionVector.Normalize();
 
-        // ÀÌµ¿ ÀÔ·Â Ãß°¡ (Scale Value´Â 1.0f·Î ÃÖ´ë ¼Óµµ)
+        // ì´ë™ ì…ë ¥ ì¶”ê°€ (Scale ValueëŠ” 1.0fë¡œ ìµœëŒ€ ì†ë„)
         AddMovementInput(DirectionVector, 1.0f);
     }
 
-    // 3. È¸Àü Ã³¸® (Rotation)
-    // 0.1ÃÊ °£°İÀ¸·Î È¸Àü°ªÀÌ Æ¢´Â °ÍÀ» ¹æÁöÇÏ±â À§ÇØ º¸°£(RInterpTo) »ç¿ë
+    // íšŒì „ ì²˜ë¦¬ 
+    // 0.1ì´ˆ ê°„ê²©ìœ¼ë¡œ íšŒì „ê°’ì´ íŠ€ëŠ” ê²ƒì„ ë°©ì§€í•˜ê¸° ìœ„í•´ ë³´ê°„ ì‚¬ìš©
     FRotator CurrentRotation = GetActorRotation();
 
-    // ¸ñÇ¥ È¸Àü°ªÀ¸·Î ºÎµå·´°Ô È¸Àü (InterpSpeed´Â ¹İÀÀ ¼Óµµ Á¶Àı, º¸Åë 10~15 ÃßÃµ)
+    // ëª©í‘œ íšŒì „ê°’ìœ¼ë¡œ ë¶€ë“œëŸ½ê²Œ íšŒì „
     FRotator SmoothRotation = FMath::RInterpTo(CurrentRotation, DestinationLocationRotate, DeltaTime, 10.0f);
 
     SetActorRotation(SmoothRotation);
