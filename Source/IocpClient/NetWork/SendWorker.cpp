@@ -1,4 +1,4 @@
-// Fill out your copyright notice in the Description page of Project Settings.
+ï»¿// Fill out your copyright notice in the Description page of Project Settings.
 
 
 #include "SendWorker.h"
@@ -14,7 +14,7 @@ SendWorker::SendWorker(FSocket* InSocket, class UClientGameInstance* InGameInsta
 
 SendWorker::~SendWorker()
 {
-    //½º·¹µå Á¾·á
+    //ìŠ¤ë ˆë“œ ì¢…ë£Œ
 	if (Thread)
 	{
 		Thread->Kill(true);
@@ -32,7 +32,7 @@ uint32 SendWorker::Run()
 {
     while (bRunning && Socket)
     {
-        // GameInstance°¡ »ì¾ÆÀÖ´ÂÁö È®ÀÎ
+        // GameInstanceê°€ ì‚´ì•„ìˆëŠ”ì§€ í™•ì¸
         if (!GameInstanceRef.IsValid())
         {
             break;
@@ -41,29 +41,29 @@ uint32 SendWorker::Run()
         UClientGameInstance* GI = GameInstanceRef.Get();
         TArray<uint8> PacketData;
 
-        // Å¥¿¡¼­ º¸³¾ ÆĞÅ¶ ²¨³»±â
+        // íì—ì„œ ë³´ë‚¼ íŒ¨í‚· êº¼ë‚´ê¸°
         if (GI->PopSendPacketOnQue(PacketData))
         {
             int32 BytesSent = 0;
-            // ¼ÒÄÏÀ¸·Î Àü¼Û
+            // ì†Œì¼“ìœ¼ë¡œ ì „ì†¡
             bool bSuccessful = Socket->Send(PacketData.GetData(), PacketData.Num(), BytesSent);
 
             if (!bSuccessful)
             {
-                // Àü¼Û ½ÇÆĞ Ã³¸®
-                //UE_LOG(LogTemp, Log, TEXT("Àü¼Û ½ÇÆĞ"));
+                // ì „ì†¡ ì‹¤íŒ¨ ì²˜ë¦¬
+                //UE_LOG(LogTemp, Log, TEXT("ì „ì†¡ ì‹¤íŒ¨"));
             }
             else 
             {
-                UE_LOG(LogTemp, Log, TEXT("Àü¼Û ¼º°ø"));
+                UE_LOG(LogTemp, Log, TEXT("ì „ì†¡ ì„±ê³µ"));
             }
         }
         else
         {
-            // º¸³¾ °Ô ¾øÀ¸¸é ½½¸³(CV¹æ½Ä ´ë±â)
+            // ë³´ë‚¼ ê²Œ ì—†ìœ¼ë©´ ìŠ¬ë¦½(CVë°©ì‹ ëŒ€ê¸°)
             if (bRunning)
             {
-                SendSignal->Wait(1000); // 1ÃÊ¸¶´Ù ÀÚµ¿À¸·Î ÇÑ¹ø¾¿ ±ú¾î³²
+                SendSignal->Wait(1000); // 1ì´ˆë§ˆë‹¤ ìë™ìœ¼ë¡œ í•œë²ˆì”© ê¹¨ì–´ë‚¨
             }
         }
     }
@@ -88,7 +88,7 @@ void SendWorker::WakeUp()
 {
     if (SendSignal.Get())
     {
-        // WaitÇÏ°í ÀÖ´ø ½º·¹µå ±ú¿ò Conditional_varialbeÀÇ Notify_one°ú µ¿ÀÏ µ¿ÀÛ
+        // Waití•˜ê³  ìˆë˜ ìŠ¤ë ˆë“œ ê¹¨ì›€ Conditional_varialbeì˜ Notify_oneê³¼ ë™ì¼ ë™ì‘
         SendSignal->Trigger();
     }
 

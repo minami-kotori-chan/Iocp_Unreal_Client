@@ -6,6 +6,7 @@
 #include "Components/ScrollBox.h"
 #include <Components/TextBlock.h>
 #include "Components/EditableText.h"
+#include "ClientGameInstance.h"
 
 void UChatWidget::AddMessage(const FString& Sender, const FString& Message)
 {
@@ -61,9 +62,10 @@ void UChatWidget::HandleChatInputCommitted(const FText& Text, ETextCommit::Type 
             // 1. 서버로 패킷 전송!
             // SendChatPacket(ChatMsg); 
 
-            // (테스트용) 내 화면에 바로 띄우기 (실제론 서버 응답 받고 띄워야 함)
-            AddMessage(TEXT("Me"), ChatMsg);
+            // (테스트용) 내 채팅은 화면에 바로 띄우기
+            //AddMessage(TEXT("Me"), ChatMsg);
             UE_LOG(LogTemp, Warning, TEXT("Chat Data : %s"), *Text.ToString());
+            Cast<UClientGameInstance>(GetGameInstance())->SendChatData(Text.ToString());
         }
 
         // 2. 입력창 비우기

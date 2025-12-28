@@ -81,7 +81,7 @@ uint32 RecvWorker::Run()
         else
         {
             // 연결 끊김 감지 등
-            // FPlatformProcess::Sleep(0.01f);
+            FPlatformProcess::Sleep(0.01f);
         }
     }
      return 0;

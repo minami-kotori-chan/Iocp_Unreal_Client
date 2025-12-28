@@ -28,7 +28,7 @@ public:
 	/** Returns FollowCamera subobject **/
 	FORCEINLINE class UCameraComponent* GetFollowCamera() const { return FollowCamera; }
 
-
+	void RecvChat(const FString& Sender,const FString& Text);
 protected:
 	/** Called for movement input */
 	void Move(const FInputActionValue& Value);
@@ -93,4 +93,5 @@ private:
 	FVector LastSentLocation = FVector::ZeroVector;
 
 	void Chat();
+	
 };

@@ -175,6 +175,11 @@ void UClientGameInstance::SendMovingData(const FVector& Location, const FRotator
     NetworkProcessor::HandleMoveReq(this, Location, Rotation,State);
 }
 
+void UClientGameInstance::SendChatData(const FString& Message)
+{
+    NetworkProcessor::HandleChatReq(this, Message);
+}
+
 void UClientGameInstance::EnterRoom(int32 RoomId)
 {
     NetworkProcessor::HandleEnterRoomReq(this,(uint16)RoomId);
@@ -210,7 +215,7 @@ void UClientGameInstance::ProcessPacket()
                 NetworkProcessor::HandleEnterRoomReq(this,0);
                 break;
             case PACKET_ID::MESSAGE_RESPONSE:
-                ClientPacketProcessor::HandleChat(this, PacketData);
+                //ClientPacketProcessor::HandleChat(this, PacketData);
                 NetworkProcessor::HandleGuestLoginReq(this,FString("Test"));
                 break;
             case PACKET_ID::GAME_ROOM_ENTER_RESPONSE:
@@ -227,6 +232,9 @@ void UClientGameInstance::ProcessPacket()
                 break;
             case PACKET_ID::UNIT_MOVING_DATA_RESPONSE:
                 ClientPacketProcessor::HandleMove(this, PacketData);
+                break;
+            case PACKET_ID::GAME_MESSAGE_RESPONSE:
+                ClientPacketProcessor::HandleChat(this, PacketData);
                 break;
             default :
                 break;

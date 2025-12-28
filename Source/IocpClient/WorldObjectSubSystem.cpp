@@ -5,6 +5,7 @@
 #include "Kismet/GameplayStatics.h"
 #include "Engine/World.h"
 #include "OtherCharacter.h"
+#include "PlayerCharacter.h"
 
 void UWorldObjectSubSystem::Initialize(FSubsystemCollectionBase& Collection)
 {
@@ -62,6 +63,7 @@ void UWorldObjectSubSystem::SpawnUser(int32 UserID, FVector Location, FRotator R
 			if (PC)
 			{
 				APawn* CharacterPawn = Cast<APawn>(NewUser);
+				PlayerInstance = Cast<APlayerCharacter>(NewUser);
 				if (CharacterPawn) 
 				{
 					PC->Possess(CharacterPawn);
@@ -128,7 +130,16 @@ void UWorldObjectSubSystem::UpdateUserMovement(int32 UserID, FVector Location, F
 
 void UWorldObjectSubSystem::UpdateChatting(int32 UserID, FString& Message)
 {
+	//if (UserId == UserID) return;
+	if (AActor** FoundActor = PlayerMap.Find(UserID))
+	{
 
+		if (PlayerInstance)
+		{
+			PlayerInstance->RecvChat(FString::FromInt(UserID), Message);
+		}
+
+	}
 }
 
 AActor* UWorldObjectSubSystem::FindUser(int32 UserID)

@@ -44,7 +44,7 @@ public:
 	TSubclassOf<AActor> PlayerClass;
 	TSubclassOf<AActor> OtherPlayerClass;
 protected:
-
+	class APlayerCharacter* PlayerInstance;
 private:
 	
 

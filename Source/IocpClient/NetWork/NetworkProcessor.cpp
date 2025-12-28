@@ -1,4 +1,4 @@
-// Fill out your copyright notice in the Description page of Project Settings.
+ï»¿// Fill out your copyright notice in the Description page of Project Settings.
 
 
 #include "NetworkProcessor.h"
@@ -12,22 +12,22 @@ void NetworkProcessor::HandleLoginReq(UClientGameInstance* GameInstance, const T
 
 void NetworkProcessor::HandleGuestLoginReq(UClientGameInstance* GameInstance, const FString& UserName)
 {
-    // ÆĞÅ¶ ±¸Á¶Ã¼ »ı¼º ¹× Ã¤¿ì±â
+    // íŒ¨í‚· êµ¬ì¡°ì²´ ìƒì„± ë° ì±„ìš°ê¸°
     GuestPacket Packet;
     Packet.PacketId = PACKET_ID::GUEST_REQUEST;
     Packet.PacketSize = sizeof(GuestPacket);
     Packet.NameSize = UserName.Len();
 
-    // ¹®ÀÚ¿­ Ã³¸® FString -> char[]
-    // TCHAR_TO_ANSI¸¦ »ç¿ëÇÏ°Å³ª, ¹Ù·Î º¹»ç
+    // ë¬¸ìì—´ ì²˜ë¦¬ FString -> char[]
+    // TCHAR_TO_ANSIë¥¼ ì‚¬ìš©í•˜ê±°ë‚˜, ë°”ë¡œ ë³µì‚¬
     FTCHARToUTF8 Convert(*UserName);
-    FMemory::Memset(Packet.UserName, 0, sizeof(Packet.UserName)); // 0À¸·Î ÃÊ±âÈ­
+    FMemory::Memset(Packet.UserName, 0, sizeof(Packet.UserName)); // 0ìœ¼ë¡œ ì´ˆê¸°í™”
 
-    // ³ÑÄ¡Áö ¾Ê°Ô º¹»ç (ÃÖ´ë 31ÀÚ + null)
+    // ë„˜ì¹˜ì§€ ì•Šê²Œ ë³µì‚¬ (ìµœëŒ€ 31ì + null)
     int32 CopyLen = FMath::Min(Convert.Length(), (int32)(sizeof(Packet.UserName) - 1));
     FMemory::Memcpy(Packet.UserName, Convert.Get(), CopyLen);
 
-    // Àü¼Û
+    // ì „ì†¡
     PushPacketOnQue(GameInstance, (uint8*)&Packet, Packet.PacketSize);
 
     UE_LOG(LogTemp, Log, TEXT("[Send] GuestLoginReq:, Name=%s NameSize : %d"), *UserName, Packet.NameSize);
@@ -35,13 +35,13 @@ void NetworkProcessor::HandleGuestLoginReq(UClientGameInstance* GameInstance, co
 
 void NetworkProcessor::HandleEnterRoomReq(UClientGameInstance* GameInstance, const uint16 RoomNumber)
 {
-    // ÆĞÅ¶ ±¸Á¶Ã¼ »ı¼º
+    // íŒ¨í‚· êµ¬ì¡°ì²´ ìƒì„±
     EnterRoomPacket Packet;
     Packet.PacketId = PACKET_ID::GAME_ROOM_ENTER_REQUEST;
     Packet.PacketSize = sizeof(EnterRoomPacket);
     Packet.RoomId = RoomNumber;
 
-    // Àü¼Û
+    // ì „ì†¡
     PushPacketOnQue(GameInstance, (uint8*)&Packet, Packet.PacketSize);
 
     UE_LOG(LogTemp, Log, TEXT("[Send] EnterRoomPacket"));
@@ -80,33 +80,33 @@ void NetworkProcessor::HandleMoveReq(UClientGameInstance* GameInstance, const FV
 
 void NetworkProcessor::HandleChatReq(UClientGameInstance* GameInstance, const FString& Message)
 {
-    //  FString(TCHAR)À» UTF-8(char)·Î º¯È¯
-    // *Message´Â FString ³»ºÎÀÇ TCHAR ¹è¿­ Æ÷ÀÎÅÍ¸¦ ¹İÈ¯
+    //  FString(TCHAR)ì„ UTF-8(char)ë¡œ ë³€í™˜
+    // *MessageëŠ” FString ë‚´ë¶€ì˜ TCHAR ë°°ì—´ í¬ì¸í„°ë¥¼ ë°˜í™˜
     FTCHARToUTF8 Convert(*Message);
 
 
     MessagePacket Packet;
     Packet.PacketId = PACKET_ID::GAME_MESSAGE_REQUEST;
 
-    // º¯È¯µÈ UTF-8 ¹®ÀÚ¿­ÀÇ ½ÇÁ¦ ¹ÙÀÌÆ® ±æÀÌ¸¦ »ç¿ë
+    // ë³€í™˜ëœ UTF-8 ë¬¸ìì—´ì˜ ì‹¤ì œ ë°”ì´íŠ¸ ê¸¸ì´ë¥¼ ì‚¬ìš©
     int32 MsgLength = Convert.Length();
     Packet.PacketSize = MsgLength + sizeof(PacketHead);
 
-    // Packet.Msg°¡ °íÁ¤ ¹è¿­(¿¹: char Msg[1024])ÀÌ¶ó°í °¡Á¤ÇÕ´Ï´Ù.
+    // Packet.Msgê°€ ê³ ì • ë°°ì—´(ì˜ˆ: char Msg[1024])ì´ë¼ê³  ê°€ì •í•©ë‹ˆë‹¤.
 
     if (MsgLength < sizeof(Packet.Msg))
     {
-        // Convert.Get()Àº º¯È¯µÈ char* Æ÷ÀÎÅÍ¸¦ ¹İÈ¯
+        // Convert.Get()ì€ ë³€í™˜ëœ char* í¬ì¸í„°ë¥¼ ë°˜í™˜
         FMemory::Memcpy(Packet.Msg, Convert.Get(), MsgLength);
 
         Packet.Msg[MsgLength] = '\0';
     }
     else
     {
-        UE_LOG(LogTemp, Warning, TEXT("¸Ş¼¼Áö°¡ ³Ê¹« ±é´Ï´Ù."));
+        UE_LOG(LogTemp, Warning, TEXT("ë©”ì„¸ì§€ê°€ ë„ˆë¬´ ê¹ë‹ˆë‹¤."));
         return;
     }
-
+    UE_LOG(LogTemp, Warning, TEXT("ì „ì†¡ ë©”ì„¸ì§€ ê¸¸ì´ : %d"), MsgLength);
     PushPacketOnQue(GameInstance, (uint8*)&Packet, Packet.PacketSize);
 }
 
@@ -119,11 +119,11 @@ void NetworkProcessor::PushPacketOnQue(UClientGameInstance* GameInstance, uint8*
 {
     if (!GameInstance) return;
 
-    // TArray<uint8> ¹öÆÛ »ı¼º
+    // TArray<uint8> ë²„í¼ ìƒì„±
     TArray<uint8> SendBuffer;
     SendBuffer.SetNumUninitialized(DataSize);
 
-    // ¸Ş¸ğ¸® º¹»ç (Struct to TArray)
+    // ë©”ëª¨ë¦¬ ë³µì‚¬ (Struct to TArray)
     FMemory::Memcpy(SendBuffer.GetData(), Packet, DataSize);
 
     PushPacketOnQue(GameInstance, MoveTemp(SendBuffer));

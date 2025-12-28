@@ -32,6 +32,8 @@ public:
 
 	void SendMovingData(const FVector& Location, const FRotator& Rotation,uint8 State=0);
 
+	void SendChatData(const FString& Message);
+
 	UFUNCTION(BlueprintCallable)
 	void EnterRoom(int32 RoomId);
 

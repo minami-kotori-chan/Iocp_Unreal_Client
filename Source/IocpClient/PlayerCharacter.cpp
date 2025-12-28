@@ -167,6 +167,11 @@ void APlayerCharacter::Chat()
 	}
 }
 
+void APlayerCharacter::RecvChat(const FString& Sender, const FString& Text)
+{
+	ChatWidgetInstance->AddMessage(Sender, Text);
+}
+
 void APlayerCharacter::Move(const FInputActionValue& Value)
 {
 	// input is a Vector2D

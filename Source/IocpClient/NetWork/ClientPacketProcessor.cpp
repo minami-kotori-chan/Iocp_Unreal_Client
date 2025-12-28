@@ -73,7 +73,7 @@ void ClientPacketProcessor::HandleChat(UClientGameInstance* GameInstance, const 
     // 문자열 생성
     FString Msg = FString(MsgLen, UTF8_TO_TCHAR(Pkt->Msg));
 
-    UE_LOG(LogTemp, Log, TEXT("채팅 수신: %s"), *Msg);
+    UE_LOG(LogTemp, Log, TEXT("채팅 수신: %s 길이 : %d"), *Msg, Pkt->PacketSize);
 
     GetObjectSubSystem(GameInstance)->UpdateChatting(Pkt->UserId,Msg);
 }
