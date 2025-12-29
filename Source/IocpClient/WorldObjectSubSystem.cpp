@@ -142,6 +142,51 @@ void UWorldObjectSubSystem::UpdateChatting(int32 UserID, FString& Message)
 	}
 }
 
+void UWorldObjectSubSystem::UpdateMonsterMovement(uint32 ObjectId, uint32 MonsterType, FVector Location, FRotator Rotation, uint8 State)
+{
+	
+	if (AActor** FoundActor = ObjectMap.Find(ObjectId))//만약 state가 spawned라면 순간이동을 시켜야함
+	{
+		AActor* Character = *FoundActor;
+
+		// 위치 동기화
+		// 지금은 단순히 순간이동
+		Character->SetActorLocation(Location);
+		Character->SetActorRotation(Rotation);
+		UE_LOG(LogTemp, Log, TEXT("몬스터 동기화 완료"));
+	}
+	
+}
+
+void UWorldObjectSubSystem::SpawnMonster(uint32 ObjectId, uint32 MonsterType, FVector Location, FRotator Rotation, uint8 State)
+{
+	// 이미 존재하는 유저면 스킵
+	if (ObjectMap.Contains(ObjectId))
+	{
+		UE_LOG(LogTemp, Warning, TEXT("오브젝트 %d는 이미 존재합니다."), ObjectId);
+		return;
+
+	}
+	if (!MonsterClass)
+	{
+		UE_LOG(LogTemp, Warning, TEXT("몬스터 클래스가 존재하지 않습니다"));
+		return;
+	}
+
+	UClass* MClass = MonsterClass;
+	// 액터 스폰 수행
+	FActorSpawnParameters SpawnParams;
+	SpawnParams.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AdjustIfPossibleButAlwaysSpawn;
+
+	AActor* NewMonster = GetWorld()->SpawnActor<AActor>(MClass, Location, Rotation, SpawnParams);
+
+	if (NewMonster) 
+	{
+		ObjectMap.Add(ObjectId, NewMonster);
+		UpdateMonsterMovement(ObjectId, MonsterType, Location, Rotation, State);//복사생성자가 호출될것임 그렇다고 레퍼런스로 오버로딩하는건 투머치고 고민해보자
+	}
+}
+
 AActor* UWorldObjectSubSystem::FindUser(int32 UserID)
 {
 	if (AActor** FoundActor = PlayerMap.Find(UserID))

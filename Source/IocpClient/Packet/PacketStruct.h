@@ -58,6 +58,8 @@ enum class PACKET_ID : UINT16
 
 	UNIT_MOVING_DATA_REQUEST = 4000,
 	UNIT_MOVING_DATA_RESPONSE = 4001,
+
+	MONSTER_DATA = 4002,
 };
 #pragma pack(push, 1)
 
@@ -143,6 +145,9 @@ struct PacketMoveReqWithState : PacketMoveReq {//이동 동기화 패킷 (요청
 
 struct PacketMoveRes : PacketMoveReqWithState {//이동 동기화 패킷 (응답)
 	UINT32 UserId;
+};
+struct MonsterMovingData : PacketMoveRes {//몬스터 이동동기화 및 스폰 패킷 (이동 동기화 패킷에서 타입만 추가됨)
+	UINT32 MonsterType;
 };
 struct NoticeNewUserEnter : PacketHead {//들어온 유저(유저 아이디없음) 알림
 	char UserName[MAX_USERNAME_LENGTH];

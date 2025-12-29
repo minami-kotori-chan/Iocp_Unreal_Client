@@ -38,9 +38,13 @@ public:
     // 이동 패킷 처리
     static void HandleMove(UClientGameInstance* GameInstance, const TArray<uint8>& Data);
 
+    // 몬스터 패킷 처리
+    static void HandleMonsterData(UClientGameInstance* GameInstance, const TArray<uint8>& Data);
+
     // 채팅 패킷 처리
     static void HandleChat(UClientGameInstance* GameInstance, const TArray<uint8>& Data);
 
+    
     
 
 protected:

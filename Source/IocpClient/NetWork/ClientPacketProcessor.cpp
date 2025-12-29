@@ -64,6 +64,27 @@ void ClientPacketProcessor::HandleMove(UClientGameInstance* GameInstance, const 
     GetObjectSubSystem(GameInstance)->UpdateUserMovement(Pkt->UserId, FVector(Pkt->x, Pkt->y, Pkt->z),FRotator(0.f,Pkt->Yaw,0.f),Pkt->State);
 }
 
+enum class MonsterState : UINT8 {
+    IDLE = 0,
+    PATROLL = 1,
+    WALK = 2,
+    SPAWNED = 200,
+};
+
+void ClientPacketProcessor::HandleMonsterData(UClientGameInstance* GameInstance, const TArray<uint8>& Data)
+{
+    UE_LOG(LogTemp, Log, TEXT("몬스터 패킷 수신"));
+    const MonsterMovingData* Pkt = reinterpret_cast<const MonsterMovingData*>(Data.GetData());
+    if (Pkt->State == (uint8)MonsterState::SPAWNED)
+    {
+        GetObjectSubSystem(GameInstance)->SpawnMonster(Pkt->UserId,Pkt->MonsterType, FVector(Pkt->x, Pkt->y, Pkt->z), FRotator(0.f, Pkt->Yaw, 0.f), Pkt->State);
+    }
+    else
+    {
+        GetObjectSubSystem(GameInstance)->UpdateMonsterMovement(Pkt->UserId, Pkt->MonsterType, FVector(Pkt->x, Pkt->y, Pkt->z), FRotator(0.f, Pkt->Yaw, 0.f), Pkt->State);
+    }
+}
+
 void ClientPacketProcessor::HandleChat(UClientGameInstance* GameInstance, const TArray<uint8>& Data)
 {
 	const MessagePacketResponse* Pkt = reinterpret_cast<const MessagePacketResponse*>(Data.GetData());

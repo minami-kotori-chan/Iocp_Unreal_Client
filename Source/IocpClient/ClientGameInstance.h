@@ -67,4 +67,7 @@ private:
 
 	UPROPERTY(EditAnywhere)
 	TSubclassOf<AActor> OtherPlayerClass;
+
+	UPROPERTY(EditAnywhere)
+	TSubclassOf<AActor> MonsterClass;
 };

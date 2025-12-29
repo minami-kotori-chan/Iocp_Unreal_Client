@@ -32,6 +32,8 @@ public:
 
 	void UpdateChatting(int32 UserID,FString& Message);
 
+	void UpdateMonsterMovement(uint32 ObjectId,uint32 MonsterType, FVector Location, FRotator Rotation, uint8 State = 0);
+	void SpawnMonster(uint32 ObjectId, uint32 MonsterType, FVector Location, FRotator Rotation, uint8 State = 0);
 	//유저 검색
 	AActor* FindUser(int32 UserID);
 
@@ -43,6 +45,8 @@ public:
 
 	TSubclassOf<AActor> PlayerClass;
 	TSubclassOf<AActor> OtherPlayerClass;
+
+	TSubclassOf<AActor> MonsterClass;
 protected:
 	class APlayerCharacter* PlayerInstance;
 private:
@@ -53,4 +57,5 @@ private:
 
 	UPROPERTY()
 	TMap<int32, AActor*> PlayerMap;//find의 반환형이 포인터임 이중포인터를 써야함 주의 필요
+	TMap<uint32, AActor*> ObjectMap;//모든 필드상의 object들을 담는 맵
 };

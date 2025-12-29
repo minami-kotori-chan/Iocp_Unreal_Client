@@ -79,6 +79,7 @@ void UClientGameInstance::ConnectServer()
             // 게임모드에 설정된 값을 서브시스템에 전달
             MySubsystem->PlayerClass = this->PlayerClass;
             MySubsystem->OtherPlayerClass = this->OtherPlayerClass;
+            MySubsystem->MonsterClass = this->MonsterClass;
         }
     }
     else
@@ -235,6 +236,9 @@ void UClientGameInstance::ProcessPacket()
                 break;
             case PACKET_ID::GAME_MESSAGE_RESPONSE:
                 ClientPacketProcessor::HandleChat(this, PacketData);
+                break;
+            case PACKET_ID::MONSTER_DATA:
+                ClientPacketProcessor::HandleMonsterData(this, PacketData);
                 break;
             default :
                 break;
