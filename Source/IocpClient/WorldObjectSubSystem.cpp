@@ -142,7 +142,7 @@ void UWorldObjectSubSystem::UpdateChatting(int32 UserID, FString& Message)
 	}
 }
 
-void UWorldObjectSubSystem::UpdateMonsterMovement(uint32 ObjectId, uint32 MonsterType, FVector Location, FRotator Rotation, uint8 State)
+void UWorldObjectSubSystem::UpdateMonsterMovement(uint32 ObjectId, uint32 MonsterType, FVector Location, FRotator Rotation, uint8 State, uint32 Health)
 {
 	
 	if (AActor** FoundActor = ObjectMap.Find(ObjectId))//만약 state가 spawned라면 순간이동을 시켜야함
@@ -158,12 +158,13 @@ void UWorldObjectSubSystem::UpdateMonsterMovement(uint32 ObjectId, uint32 Monste
 	
 }
 
-void UWorldObjectSubSystem::SpawnMonster(uint32 ObjectId, uint32 MonsterType, FVector Location, FRotator Rotation, uint8 State)
+void UWorldObjectSubSystem::SpawnMonster(uint32 ObjectId, uint32 MonsterType, FVector Location, FRotator Rotation, uint8 State, uint32 Health)
 {
 	// 이미 존재하는 유저면 스킵
 	if (ObjectMap.Contains(ObjectId))
 	{
 		UE_LOG(LogTemp, Warning, TEXT("오브젝트 %d는 이미 존재합니다."), ObjectId);
+		UpdateMonsterMovement(ObjectId, MonsterType, Location, Rotation, State, Health);
 		return;
 
 	}
@@ -183,7 +184,7 @@ void UWorldObjectSubSystem::SpawnMonster(uint32 ObjectId, uint32 MonsterType, FV
 	if (NewMonster) 
 	{
 		ObjectMap.Add(ObjectId, NewMonster);
-		UpdateMonsterMovement(ObjectId, MonsterType, Location, Rotation, State);//복사생성자가 호출될것임 그렇다고 레퍼런스로 오버로딩하는건 투머치고 고민해보자
+		UpdateMonsterMovement(ObjectId, MonsterType, Location, Rotation, State, Health);//복사생성자가 호출될것임 그렇다고 레퍼런스로 오버로딩하는건 투머치고 고민해보자
 	}
 }
 

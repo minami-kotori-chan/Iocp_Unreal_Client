@@ -77,11 +77,13 @@ void ClientPacketProcessor::HandleMonsterData(UClientGameInstance* GameInstance,
     const MonsterMovingData* Pkt = reinterpret_cast<const MonsterMovingData*>(Data.GetData());
     if (Pkt->State == (uint8)MonsterState::SPAWNED)
     {
-        GetObjectSubSystem(GameInstance)->SpawnMonster(Pkt->UserId,Pkt->MonsterType, FVector(Pkt->x, Pkt->y, Pkt->z), FRotator(0.f, Pkt->Yaw, 0.f), Pkt->State);
+        GetObjectSubSystem(GameInstance)->SpawnMonster(Pkt->UserId,Pkt->MonsterType
+            , FVector(Pkt->x, Pkt->y, Pkt->z), FRotator(0.f, Pkt->Yaw, 0.f), Pkt->State);
     }
     else
     {
-        GetObjectSubSystem(GameInstance)->UpdateMonsterMovement(Pkt->UserId, Pkt->MonsterType, FVector(Pkt->x, Pkt->y, Pkt->z), FRotator(0.f, Pkt->Yaw, 0.f), Pkt->State);
+        GetObjectSubSystem(GameInstance)->UpdateMonsterMovement(Pkt->UserId, Pkt->MonsterType
+            , FVector(Pkt->x, Pkt->y, Pkt->z), FRotator(0.f, Pkt->Yaw, 0.f), Pkt->State);
     }
 }
 

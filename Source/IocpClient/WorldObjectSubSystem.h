@@ -32,8 +32,8 @@ public:
 
 	void UpdateChatting(int32 UserID,FString& Message);
 
-	void UpdateMonsterMovement(uint32 ObjectId,uint32 MonsterType, FVector Location, FRotator Rotation, uint8 State = 0);
-	void SpawnMonster(uint32 ObjectId, uint32 MonsterType, FVector Location, FRotator Rotation, uint8 State = 0);
+	void UpdateMonsterMovement(uint32 ObjectId,uint32 MonsterType, FVector Location, FRotator Rotation, uint8 State = 0, uint32 Health = 100);
+	void SpawnMonster(uint32 ObjectId, uint32 MonsterType, FVector Location, FRotator Rotation, uint8 State = 0,uint32 Health=100);
 	//유저 검색
 	AActor* FindUser(int32 UserID);
 
