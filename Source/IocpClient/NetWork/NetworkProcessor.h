@@ -35,6 +35,8 @@ public:
     // 채팅 패킷 처리
     static void HandleChatReq(UClientGameInstance* GameInstance, const FString& Message);
 
+    static void HandleAttackReq(UClientGameInstance* GameInstance, const FVector& Location, const FRotator& Rotation);
+
     
 
 protected:

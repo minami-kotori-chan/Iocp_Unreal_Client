@@ -94,9 +94,28 @@ void UWorldObjectSubSystem::DespawnUser(int32 UserID)
 	}
 }
 
-void UWorldObjectSubSystem::UpdateUserMovement(int32 UserID, FVector Location, FRotator Rotation,uint8 State)
+void UWorldObjectSubSystem::DespawnMonster(uint32 MonsterId)
 {
-	UE_LOG(LogTemp, Log, TEXT("%d번 유저 좌표 갱신 %s"), UserID, *Location.ToString());
+	// 1. 맵에서 찾기
+	if (AActor** FoundActor = ObjectMap.Find(MonsterId))
+	{
+		AActor* ActorToRemove = *FoundActor;
+
+		// 2. 월드에서 제거
+		if (ActorToRemove)
+		{
+			ActorToRemove->Destroy();
+		}
+
+		// 3. 맵에서 제거
+		PlayerMap.Remove(MonsterId);
+		UE_LOG(LogTemp, Log, TEXT("%d번 몬스터 삭제"), MonsterId);
+	}
+}
+
+void UWorldObjectSubSystem::UpdateUserMovement(int32 UserID, FVector Location, FRotator Rotation,uint8 State,uint32 health)
+{
+	//UE_LOG(LogTemp, Log, TEXT("%d번 유저 좌표 갱신 %s"), UserID, *Location.ToString());
 	/*
 	if (AActor** FoundActor = PlayerMap.Find(UserID))
 	{
@@ -109,7 +128,7 @@ void UWorldObjectSubSystem::UpdateUserMovement(int32 UserID, FVector Location, F
 		UE_LOG(LogTemp, Log, TEXT("동기화 완료"));
 	}
 	*/
-	if (this->UserId == UserID) return;
+	
 	if (AActor** FoundActor = PlayerMap.Find(UserID))
 	{
 		AActor* Character = *FoundActor;
@@ -117,11 +136,17 @@ void UWorldObjectSubSystem::UpdateUserMovement(int32 UserID, FVector Location, F
 
 		if (OtherCharacter)
 		{
+			if (this->UserId == UserID)
+			{
+				OtherCharacter->health = health;
+				return;
+			}
 			//Character->SetActorLocation(Location);
 			//Character->SetActorRotation(Rotation);
 			OtherCharacter->SetDestination(Location, Rotation);
 			OtherCharacter->SetCharacterState(State);
-			//UE_LOG(LogTemp, Log, TEXT("동기화 완료"));
+			//UE_LOG(LogTemp, Log, TEXT("받은 체력 :%d"), health);
+			OtherCharacter->health = health;
 		}
 		
 	}
@@ -151,9 +176,17 @@ void UWorldObjectSubSystem::UpdateMonsterMovement(uint32 ObjectId, uint32 Monste
 
 		// 위치 동기화
 		// 지금은 단순히 순간이동
-		Character->SetActorLocation(Location);
-		Character->SetActorRotation(Rotation);
-		UE_LOG(LogTemp, Log, TEXT("몬스터 동기화 완료"));
+		//Character->SetActorLocation(Location);
+		//Character->SetActorRotation(Rotation);
+		//UE_LOG(LogTemp, Log, TEXT("몬스터 동기화 완료"));
+		AOtherPlayerCharacter* OMonster = Cast<AOtherPlayerCharacter>(Character);
+
+		if (OMonster)
+		{
+			OMonster->SetDestination(Location, Rotation);
+			OMonster->SetCharacterState(State);
+			OMonster->SetHp((int32)Health);
+		}
 	}
 	
 }
@@ -163,7 +196,7 @@ void UWorldObjectSubSystem::SpawnMonster(uint32 ObjectId, uint32 MonsterType, FV
 	// 이미 존재하는 유저면 스킵
 	if (ObjectMap.Contains(ObjectId))
 	{
-		UE_LOG(LogTemp, Warning, TEXT("오브젝트 %d는 이미 존재합니다."), ObjectId);
+		//UE_LOG(LogTemp, Warning, TEXT("오브젝트 %d는 이미 존재합니다."), ObjectId);
 		UpdateMonsterMovement(ObjectId, MonsterType, Location, Rotation, State, Health);
 		return;
 
@@ -185,6 +218,34 @@ void UWorldObjectSubSystem::SpawnMonster(uint32 ObjectId, uint32 MonsterType, FV
 	{
 		ObjectMap.Add(ObjectId, NewMonster);
 		UpdateMonsterMovement(ObjectId, MonsterType, Location, Rotation, State, Health);//복사생성자가 호출될것임 그렇다고 레퍼런스로 오버로딩하는건 투머치고 고민해보자
+	}
+}
+
+void UWorldObjectSubSystem::OnUserAttack(uint32 Userid)
+{
+	if (Userid == this->UserId) return;
+	if (AActor** FoundActor = PlayerMap.Find(Userid))
+	{
+		AActor* Character = *FoundActor;
+		AOtherPlayerCharacter* OtherCharacter = Cast<AOtherPlayerCharacter>(Character);
+
+		if (OtherCharacter)
+		{
+			OtherCharacter->OnAttack();
+		}
+	}
+}
+
+void UWorldObjectSubSystem::OnMonsterAttack(uint32 ObjectId)
+{
+	if (AActor** FoundActor = ObjectMap.Find(ObjectId))
+	{
+		AActor* Character = *FoundActor;
+		AOtherPlayerCharacter* OtherCharacter = Cast<AOtherPlayerCharacter>(Character);
+		if (OtherCharacter)
+		{
+			OtherCharacter->OnAttack();
+		}
 	}
 }
 

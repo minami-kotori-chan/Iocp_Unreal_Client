@@ -181,6 +181,11 @@ void UClientGameInstance::SendChatData(const FString& Message)
     NetworkProcessor::HandleChatReq(this, Message);
 }
 
+void UClientGameInstance::SendAttack(const FVector& Location, const FRotator& Rotation)
+{
+    NetworkProcessor::HandleAttackReq(this, Location, Rotation);
+}
+
 void UClientGameInstance::EnterRoom(int32 RoomId)
 {
     NetworkProcessor::HandleEnterRoomReq(this,(uint16)RoomId);
@@ -239,6 +244,15 @@ void UClientGameInstance::ProcessPacket()
                 break;
             case PACKET_ID::MONSTER_DATA:
                 ClientPacketProcessor::HandleMonsterData(this, PacketData);
+                break;
+            case PACKET_ID::NOTICE_USER_ATTACK:
+                ClientPacketProcessor::HandleAttack(this, PacketData);
+                break;
+            case PACKET_ID::MONSTER_ATTACK:
+                ClientPacketProcessor::HandleMonsterAttack(this, PacketData);
+                break;
+            case PACKET_ID::NOTICE_MONSTER_DEAD:
+                ClientPacketProcessor::HandleMonsterDead(this, PacketData);
                 break;
             default :
                 break;

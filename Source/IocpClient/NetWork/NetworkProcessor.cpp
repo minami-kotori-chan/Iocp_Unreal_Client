@@ -110,6 +110,19 @@ void NetworkProcessor::HandleChatReq(UClientGameInstance* GameInstance, const FS
     PushPacketOnQue(GameInstance, (uint8*)&Packet, Packet.PacketSize);
 }
 
+void NetworkProcessor::HandleAttackReq(UClientGameInstance* GameInstance, const FVector& Location, const FRotator& Rotation)
+{
+    PacketMoveReq Packet;
+    Packet.PacketId = PACKET_ID::USER_ATTACK_REQUEST;
+    Packet.PacketSize = sizeof(PacketMoveReq);
+    Packet.x = Location.X;
+    Packet.y = Location.Y;
+    Packet.z = Location.Z;
+    Packet.Yaw = Rotation.Yaw;
+
+    PushPacketOnQue(GameInstance, (uint8*)&Packet, Packet.PacketSize);
+}
+
 void NetworkProcessor::PushPacketOnQue(UClientGameInstance* GameInstance,TArray<uint8>&& Data)
 {
 	GameInstance->SendPacket(MoveTemp(Data));

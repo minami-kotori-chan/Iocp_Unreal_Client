@@ -55,7 +55,7 @@ uint32 SendWorker::Run()
             }
             else 
             {
-                UE_LOG(LogTemp, Log, TEXT("전송 성공"));
+                //UE_LOG(LogTemp, Log, TEXT("전송 성공"));
             }
         }
         else

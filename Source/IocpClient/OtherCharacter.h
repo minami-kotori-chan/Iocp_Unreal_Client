@@ -16,7 +16,11 @@ public:
 	AOtherPlayerCharacter();
 	void SetDestination(FVector& DestinyV,FRotator& DestinyR);
 	void SetCharacterState(uint8 State);
+	virtual void OnAttack();
 
+	void SetHp(int Hp);
+
+	int health = 100;
 protected:
 	virtual void BeginPlay() override;
 	virtual void Tick(float DeltaTime) override;
@@ -28,6 +32,21 @@ protected:
 
 	ECharacterState CharacterState = ECharacterState::Idle;
 	ECharacterState LastSentState = ECharacterState::Idle;
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Animation")
+	UAnimMontage* AttackMontage;
+
+	bool bIsAttacking = false;
+
+	// 몽타주가 끝났을 때 호출될 델리게이트 함수
+	UFUNCTION()
+	void OnAttackMontageEnded(UAnimMontage* Montage, bool bInterrupted);
+
+	// 위젯 컴포넌트 선언
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "UI")
+	class UWidgetComponent* HPWidgetComp;
+
+
 
 private:
 

@@ -29,6 +29,7 @@ public:
 	FORCEINLINE class UCameraComponent* GetFollowCamera() const { return FollowCamera; }
 
 	void RecvChat(const FString& Sender,const FString& Text);
+	virtual void OnAttack() override;
 protected:
 	/** Called for movement input */
 	void Move(const FInputActionValue& Value);
@@ -81,6 +82,9 @@ private:
 
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = Input, meta = (AllowPrivateAccess = "true"))
 	UInputAction* ChatAction;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = Input, meta = (AllowPrivateAccess = "true"))
+	UInputAction* AttackAction;
 
 	// 전송 주기 관리 타이머
 	float MoveSendTimer = 0.0f;

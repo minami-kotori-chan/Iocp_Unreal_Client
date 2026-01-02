@@ -41,9 +41,9 @@ void ClientPacketProcessor::HandleNoticeRoomEnter(UClientGameInstance* GameInsta
     const NoticeNewUserEnterGame* Pkt = reinterpret_cast<const NoticeNewUserEnterGame*>(Data.GetData());
     GetObjectSubSystem(GameInstance)->SpawnUser(Pkt->UserId,FVector(Pkt->PlayerLocate.x, Pkt->PlayerLocate.y, Pkt->PlayerLocate.z), FRotator(0.f, Pkt->PlayerLocate.Yaw, 0.f), Pkt->UserId == GetObjectSubSystem(GameInstance)->GetUserId());
 
-    UE_LOG(LogTemp, Log, TEXT("좌표 : %f %f %f"), Pkt->PlayerLocate.x, Pkt->PlayerLocate.y, Pkt->PlayerLocate.z);
-    UE_LOG(LogTemp, Log, TEXT("유저 아이디 : %d"), Pkt->UserId);
-    UE_LOG(LogTemp, Log, TEXT("유저 스폰 완료"));
+    //UE_LOG(LogTemp, Log, TEXT("좌표 : %f %f %f"), Pkt->PlayerLocate.x, Pkt->PlayerLocate.y, Pkt->PlayerLocate.z);
+    //UE_LOG(LogTemp, Log, TEXT("유저 아이디 : %d"), Pkt->UserId);
+    //UE_LOG(LogTemp, Log, TEXT("유저 스폰 완료"));
 
 }
 
@@ -61,7 +61,7 @@ void ClientPacketProcessor::HandleNoticeRoomExit(UClientGameInstance* GameInstan
 void ClientPacketProcessor::HandleMove(UClientGameInstance* GameInstance, const TArray<uint8>& Data)
 {
     const PacketMoveRes* Pkt = reinterpret_cast<const PacketMoveRes*>(Data.GetData());
-    GetObjectSubSystem(GameInstance)->UpdateUserMovement(Pkt->UserId, FVector(Pkt->x, Pkt->y, Pkt->z),FRotator(0.f,Pkt->Yaw,0.f),Pkt->State);
+    GetObjectSubSystem(GameInstance)->UpdateUserMovement(Pkt->UserId, FVector(Pkt->x, Pkt->y, Pkt->z),FRotator(0.f,Pkt->Yaw,0.f),Pkt->State,Pkt->Health);
 }
 
 enum class MonsterState : UINT8 {
@@ -73,8 +73,12 @@ enum class MonsterState : UINT8 {
 
 void ClientPacketProcessor::HandleMonsterData(UClientGameInstance* GameInstance, const TArray<uint8>& Data)
 {
-    UE_LOG(LogTemp, Log, TEXT("몬스터 패킷 수신"));
+    //UE_LOG(LogTemp, Log, TEXT("몬스터 패킷 수신"));
     const MonsterMovingData* Pkt = reinterpret_cast<const MonsterMovingData*>(Data.GetData());
+    GetObjectSubSystem(GameInstance)->SpawnMonster(Pkt->UserId, Pkt->MonsterType
+        , FVector(Pkt->x, Pkt->y, Pkt->z), FRotator(0.f, Pkt->Yaw, 0.f), Pkt->State, Pkt->Health);
+
+    /*
     if (Pkt->State == (uint8)MonsterState::SPAWNED)
     {
         GetObjectSubSystem(GameInstance)->SpawnMonster(Pkt->UserId,Pkt->MonsterType
@@ -85,6 +89,7 @@ void ClientPacketProcessor::HandleMonsterData(UClientGameInstance* GameInstance,
         GetObjectSubSystem(GameInstance)->UpdateMonsterMovement(Pkt->UserId, Pkt->MonsterType
             , FVector(Pkt->x, Pkt->y, Pkt->z), FRotator(0.f, Pkt->Yaw, 0.f), Pkt->State);
     }
+    */
 }
 
 void ClientPacketProcessor::HandleChat(UClientGameInstance* GameInstance, const TArray<uint8>& Data)
@@ -99,6 +104,24 @@ void ClientPacketProcessor::HandleChat(UClientGameInstance* GameInstance, const 
     UE_LOG(LogTemp, Log, TEXT("채팅 수신: %s 길이 : %d"), *Msg, Pkt->PacketSize);
 
     GetObjectSubSystem(GameInstance)->UpdateChatting(Pkt->UserId,Msg);
+}
+
+void ClientPacketProcessor::HandleAttack(UClientGameInstance* GameInstance, const TArray<uint8>& Data)
+{
+    const ExitRoomPacket* Pkt = reinterpret_cast<const ExitRoomPacket*>(Data.GetData());
+    GetObjectSubSystem(GameInstance)->OnUserAttack(Pkt->UserId);
+}
+
+void ClientPacketProcessor::HandleMonsterAttack(UClientGameInstance* GameInstance, const TArray<uint8>& Data)
+{
+    const ExitRoomPacket* Pkt = reinterpret_cast<const ExitRoomPacket*>(Data.GetData());
+    GetObjectSubSystem(GameInstance)->OnMonsterAttack(Pkt->UserId);
+}
+
+void ClientPacketProcessor::HandleMonsterDead(UClientGameInstance* GameInstance, const TArray<uint8>& Data)
+{
+    const ExitRoomPacket* Pkt = reinterpret_cast<const ExitRoomPacket*>(Data.GetData());
+    GetObjectSubSystem(GameInstance)->DespawnMonster(Pkt->UserId);
 }
 
 UWorldObjectSubSystem* ClientPacketProcessor::GetObjectSubSystem(UClientGameInstance* GameInstance)

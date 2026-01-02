@@ -67,6 +67,7 @@ void APlayerCharacter::SetupPlayerInputComponent(UInputComponent* PlayerInputCom
 		// Looking
 		EnhancedInputComponent->BindAction(LookAction, ETriggerEvent::Triggered, this, &APlayerCharacter::Look);
 		EnhancedInputComponent->BindAction(ChatAction, ETriggerEvent::Completed, this, &APlayerCharacter::Chat);
+		EnhancedInputComponent->BindAction(AttackAction, ETriggerEvent::Triggered, this, &APlayerCharacter::OnAttack);
 	}
 	else
 	{
@@ -77,7 +78,6 @@ void APlayerCharacter::SetupPlayerInputComponent(UInputComponent* PlayerInputCom
 void APlayerCharacter::Tick(float DeltaTime)
 {
 	Super::Tick(DeltaTime);
-	
 	// 타이머 누적
 	MoveSendTimer += DeltaTime;
 
@@ -170,6 +170,16 @@ void APlayerCharacter::Chat()
 void APlayerCharacter::RecvChat(const FString& Sender, const FString& Text)
 {
 	ChatWidgetInstance->AddMessage(Sender, Text);
+}
+
+void APlayerCharacter::OnAttack()
+{
+	Super::OnAttack();//애니메이션 실행
+	UClientGameInstance* GI = Cast<UClientGameInstance>(GetGameInstance());
+	if (GI)
+	{
+		GI->SendAttack(GetActorLocation(),GetActorRotation());
+	}
 }
 
 void APlayerCharacter::Move(const FInputActionValue& Value)

@@ -44,9 +44,11 @@ public:
     // 채팅 패킷 처리
     static void HandleChat(UClientGameInstance* GameInstance, const TArray<uint8>& Data);
 
-    
-    
+    static void HandleAttack(UClientGameInstance* GameInstance, const TArray<uint8>& Data);
 
+    static void HandleMonsterAttack(UClientGameInstance* GameInstance, const TArray<uint8>& Data);
+    
+    static void HandleMonsterDead(UClientGameInstance* GameInstance, const TArray<uint8>& Data);
 protected:
 
 

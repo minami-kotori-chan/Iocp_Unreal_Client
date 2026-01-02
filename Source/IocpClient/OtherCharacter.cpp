@@ -12,6 +12,8 @@
 #include "EnhancedInputSubsystems.h"
 #include "InputActionValue.h"
 #include "GameFramework/CharacterMovementComponent.h"
+#include "Components/WidgetComponent.h"
+#include "HealthWidget.h"
 
 //////////////////////////////////////////////////////////////////////////
 // ATP_ThirdPersonCharacter
@@ -38,6 +40,19 @@ AOtherPlayerCharacter::AOtherPlayerCharacter()
 	GetCharacterMovement()->MinAnalogWalkSpeed = 20.f;
 	GetCharacterMovement()->BrakingDecelerationWalking = 2000.f;
 	GetCharacterMovement()->BrakingDecelerationFalling = 1500.0f;
+
+	// 위젯 컴포넌트 생성
+	HPWidgetComp = CreateDefaultSubobject<UWidgetComponent>(TEXT("HPWidgetComp"));
+
+	// 부모 컴포넌트에 부착
+	HPWidgetComp->SetupAttachment(GetMesh());
+
+	// 3. 위젯 설정
+	HPWidgetComp->SetWidgetSpace(EWidgetSpace::Screen); // Screen 모드 (빌보드)
+	HPWidgetComp->SetDrawSize(FVector2D(500.0f, 100.0f)); // 크기 설정
+
+	// 위치 조정
+	HPWidgetComp->SetRelativeLocation(FVector(0.0f, 0.0f, 200.0f));
 
 }
 
@@ -80,7 +95,7 @@ void AOtherPlayerCharacter::BeginPlay()
 void AOtherPlayerCharacter::Tick(float DeltaTime)
 {
 	Super::Tick(DeltaTime);
-	
+	SetHp(health);
 	if (IsPlayer) return;
     
     // 1. 목표 지점까지의 거리와 방향 계산
@@ -103,7 +118,7 @@ void AOtherPlayerCharacter::Tick(float DeltaTime)
         // 이동 입력 추가 (Scale Value는 1.0f로 최대 속도)
         AddMovementInput(DirectionVector, 1.0f);
     }
-
+	
     // 회전 처리 
     // 0.1초 간격으로 회전값이 튀는 것을 방지하기 위해 보간 사용
     FRotator CurrentRotation = GetActorRotation();
@@ -112,4 +127,41 @@ void AOtherPlayerCharacter::Tick(float DeltaTime)
     FRotator SmoothRotation = FMath::RInterpTo(CurrentRotation, DestinationLocationRotate, DeltaTime, 10.0f);
 
     SetActorRotation(SmoothRotation);
+}
+
+void AOtherPlayerCharacter::OnAttack()
+{
+	if (bIsAttacking) return;
+
+	UAnimInstance* AnimInstance = GetMesh()->GetAnimInstance();
+
+	if (AnimInstance && AttackMontage)
+	{
+		AnimInstance->Montage_Play(AttackMontage, 1.0f);
+
+		bIsAttacking = true;
+
+		FOnMontageEnded MontageEndedDelegate;
+		MontageEndedDelegate.BindUObject(this, &AOtherPlayerCharacter::OnAttackMontageEnded);
+		AnimInstance->Montage_SetEndDelegate(MontageEndedDelegate, AttackMontage);
+	}
+}
+
+void AOtherPlayerCharacter::OnAttackMontageEnded(UAnimMontage* Montage, bool bInterrupted)
+{
+	bIsAttacking = false;
+}
+
+void AOtherPlayerCharacter::SetHp(int Hp)
+{
+	health = Hp;
+	if (HPWidgetComp)
+	{
+		UHealthWidget* HealthWidget = Cast<UHealthWidget>(HPWidgetComp->GetUserWidgetObject());
+
+		if (HealthWidget)
+		{
+			HealthWidget->UpdateHP(Hp);
+		}
+	}
 }

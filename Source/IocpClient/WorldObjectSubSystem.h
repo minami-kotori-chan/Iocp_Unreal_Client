@@ -26,14 +26,18 @@ public:
 
 	// 유저 제거
 	void DespawnUser(int32 UserID);
+	void DespawnMonster(uint32 MonsterId);
 
 	// 이동 동기화
-	void UpdateUserMovement(int32 UserID, FVector Location, FRotator Rotation, uint8 State=0);
+	void UpdateUserMovement(int32 UserID, FVector Location, FRotator Rotation, uint8 State=0, uint32 health = 100);
 
 	void UpdateChatting(int32 UserID,FString& Message);
 
 	void UpdateMonsterMovement(uint32 ObjectId,uint32 MonsterType, FVector Location, FRotator Rotation, uint8 State = 0, uint32 Health = 100);
 	void SpawnMonster(uint32 ObjectId, uint32 MonsterType, FVector Location, FRotator Rotation, uint8 State = 0,uint32 Health=100);
+
+	void OnUserAttack(uint32 Userid);
+	void OnMonsterAttack(uint32 ObjectId);
 	//유저 검색
 	AActor* FindUser(int32 UserID);
 

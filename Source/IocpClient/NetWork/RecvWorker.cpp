@@ -61,7 +61,7 @@ uint32 RecvWorker::Run()
                         TArray<uint8> PacketData;
                         PacketData.Append(RecvBuffer.GetData(), Header->PacketSize);
 
-                        UE_LOG(LogTemp, Log, TEXT("Packet Completed! ID: %d, Size: %d"), (int)Header->PacketId, Header->PacketSize);
+                        //UE_LOG(LogTemp, Log, TEXT("Packet Completed! ID: %d, Size: %d"), (int)Header->PacketId, Header->PacketSize);
                         if (GameInstanceRef.IsValid())
                         {
                             UClientGameInstance* GI = GameInstanceRef.Get();
